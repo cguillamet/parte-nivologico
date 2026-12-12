@@ -14,10 +14,18 @@ Se hace una sola vez. Tarda unos 20 minutos.
    de la página de GitHub Pages (paso 2), por ejemplo
    `https://tu-usuario.github.io/parte-nivologico/`. Sin esto, el link de
    login del mail no vuelve a la página.
-5. En **Settings → API** copiá:
-   - *Project URL* y la *anon public key* → van en `web/config.js`.
-   - La *service_role key* → va **solo** en `pipeline/.env` de la máquina que
-     corre los scripts (copiá `pipeline/.env.example`). Nunca al repositorio.
+5. Copiá estos tres datos (Supabase cambió esta pantalla en 2025):
+   - **Project URL** (`https://xxxx.supabase.co`): en **Project Settings →
+     Data API**, o con el botón **Connect** de arriba en el proyecto.
+   - **Publishable key** (empieza con `sb_publishable_`): en **Project
+     Settings → API Keys**. Va en `web/config.js`; es pública.
+   - **Secret key** (empieza con `sb_secret_`): en la misma página, sección
+     *Secret keys* (hay que tocar el ojo para verla). Va **solo** en
+     `pipeline/.env` de la máquina que corre los scripts (copiá
+     `pipeline/.env.example`). Nunca al repositorio ni a un chat.
+
+   Si tu proyecto muestra la pestaña *Legacy API keys*, también sirven la
+   `anon` (en lugar de la publishable) y la `service_role` (en lugar de la secret).
 
 ## 2. GitHub Pages
 

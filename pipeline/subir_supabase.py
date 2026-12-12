@@ -6,7 +6,7 @@ igual que el botón "Importar" de la pestaña Datos.
 
 Necesita pipeline/.env (no va al repositorio) con:
     SUPABASE_URL=https://xxxx.supabase.co
-    SUPABASE_SERVICE_KEY=eyJ...      (Settings → API → service_role)
+    SUPABASE_SERVICE_KEY=sb_secret_...   (Project Settings → API Keys → Secret keys)
 
 Uso:  python3 subir_supabase.py                    (sube amedas_web.json)
       python3 subir_supabase.py metar_web.json
@@ -41,7 +41,9 @@ def configurado():
 
 def _pedido(metodo, ruta, cuerpo=None, extra=None):
     url, key = config()
-    headers = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    headers = {"apikey": key, "Content-Type": "application/json"}
+    if key.startswith("eyJ"):              # clave vieja (service_role, JWT); la nueva sb_secret_ va solo en apikey
+        headers["Authorization"] = f"Bearer {key}"
     headers.update(extra or {})
     datos = json.dumps(cuerpo, ensure_ascii=False).encode() if cuerpo is not None else None
     req = urllib.request.Request(f"{url}/rest/v1/{ruta}", data=datos, headers=headers, method=metodo)
