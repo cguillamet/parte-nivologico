@@ -1,0 +1,16 @@
+# Datos que genera cada uno al correr los scripts
+nieve.db
+*.db
+*_web.json
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Copias de respaldo
+*.bak*
+
+# macOS
+.DS_Store

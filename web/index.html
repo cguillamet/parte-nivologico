@@ -1,0 +1,928 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Parte Nivológico Niseko</title>
+<meta name="claude:search" content="Parte nivológico para esquí de travesía con datos horarios de una estación meteorológica de valle, perfiles de nieve y tests de estabilidad cargados por el equipo. Muestra el último reporte, series de temperatura, precipitación y nieve acumulada, y un resumen de problemas de avalanchas probables. Parecido a un boletín de nieve o libreta de campo de montaña.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: libreta de campo — encabezado fijo con pestañas, columna de ~1100px; los gráficos van en paneles azul oscuro fijos (estilo de la figura de referencia) en ambos temas. */
+:root{
+  --bg:#F2EDE6; --surface:#FBF8F4; --sunk:#E8E1D7; --ink:#1f2a33; --muted:#5f6b75; --line:#A3C7E3;
+  --accent:#97B1E6; --accent-ink:#132029; --snow:#95b8d1; --ok:#2e8457; --warn:#b67a0c; --crit:#c0392b;
+  /* panel de gráficos: tema azul oscuro de la figura, igual en claro y oscuro */
+  --ch-bg:#E9F1F8; --ch-panel:#E9F1F8; --ch-grid:#CDDCEA; --ch-text:#14284A; --ch-temp:#1f4f86; --ch-ma:#2F6E8C; --ch-zero:#c0392b;
+  --ch-warm:#C2703D; --ch-thaw:#D9A35B; --ch-pp:#8FB8D8; --ch-mid:#8C9CC9; --ch-cold:#5A6EA8; --ch-snow:#24335c; --ch-blsn:#fbbf24;
+  --f-display:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+
+:root,:root[data-theme]{
+  --bg:#DAE7F3; --surface:#E9F1F8; --sunk:#E3EDF6; --ink:#14284A; --muted:#4A5E7E; --line:#B9CFE3;
+  --accent:#2F6E8C; --accent-ink:#ffffff; --snow:#95b8d1; --ok:#2e8457; --warn:#b67a0c; --crit:#c0392b; color-scheme:light}
+html,body{background:#DAE7F3!important}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:20px 48px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:2.1rem;font-weight:700}
+h2{font-size:1.5rem}
+h3{font-size:1.15rem}
+.mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+a{color:var(--snow)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top-in{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+.brand .sub{font-size:.85rem}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px 7px;cursor:pointer;font-family:var(--f-display);font-size:1.1rem;font-weight:600;color:var(--muted);white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+main{display:flex;flex-direction:column;gap:22px;padding-top:20px}
+section.panel{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.min0{min-width:0}
+
+.banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;font-size:.9rem;background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:1px dashed var(--accent)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:6px;cursor:pointer;font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:3px 10px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.reading{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.reading .v{font-family:var(--f-mono);font-size:1.45rem;font-weight:500;font-variant-numeric:tabular-nums}
+.reading .v small{font-size:.8rem;color:var(--muted);margin-left:2px}
+.reading .d{font-size:.8rem;color:var(--muted)}
+.raw{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+
+.sec-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:baseline}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:4px 10px;cursor:pointer;font-size:.85rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+.chart-panel{background:var(--ch-bg);color:var(--ch-text);border:1px solid var(--line);border-radius:10px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.chart-panel h3{color:#14284A}
+.chart-panel .note{font-size:.82rem;color:var(--ch-text);opacity:.85}
+.chart-box{position:relative;height:clamp(260px,42vw,420px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--ch-text)}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend i.box{height:10px;width:12px;border-radius:2px}
+
+.profile-svg{width:100%;height:auto;display:block}
+.svg-scroll{overflow-x:auto}
+.grains{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted)}
+.grains span{display:inline-flex;align-items:center;gap:5px}
+.grains i{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+.zonas{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.zona{display:flex;flex-direction:column;gap:10px;min-width:0}
+.zona-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.edad{font-size:.8rem;font-family:var(--f-mono);padding:1px 8px;border-radius:999px;background:var(--sunk)}
+.edad.warn{background:color-mix(in srgb,var(--warn) 20%,var(--surface));color:var(--warn)}
+.edad.crit{background:color-mix(in srgb,var(--crit) 18%,var(--surface));color:var(--crit)}
+.aviso{font-size:.84rem;padding:6px 10px;border-radius:6px;background:color-mix(in srgb,var(--warn) 14%,var(--surface));border-left:3px solid var(--warn)}
+.zona-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;margin-top:auto}
+.zona .meta{font-size:.85rem}
+
+table.t{width:100%;border-collapse:collapse;font-size:.88rem}
+table.t th{text-align:left;font-weight:600;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t td{padding:6px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl-scroll{overflow-x:auto}
+
+.test-list{display:flex;flex-direction:column;gap:10px}
+.test-item{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:start;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.test-item .date{font-family:var(--f-display);font-size:1.25rem;font-weight:600;line-height:1}
+.test-item .date small{display:block;font-family:var(--f-body);font-size:.72rem;color:var(--muted);font-weight:400;margin-top:3px}
+.test-item .meta{font-size:.88rem;min-width:0}
+.test-item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.test-item .perfil{grid-column:1/-1}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.75rem;font-family:var(--f-mono);background:var(--sunk);margin:2px 4px 2px 0}
+.pill.crit{background:color-mix(in srgb,var(--crit) 18%,var(--surface));color:var(--crit)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,var(--surface));color:var(--ok)}
+@media (max-width:560px){.test-item{grid-template-columns:1fr}.test-item .acts{justify-content:flex-start}}
+
+form.f{display:flex;flex-direction:column;gap:18px}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px 14px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+legend{font-family:var(--f-display);font-weight:600;font-size:1.05rem;padding:0 6px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label.fl{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);font-weight:500}
+label.fl input,label.fl select,label.fl textarea,.rows input,.rows select{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:.92rem;width:100%;min-width:0}
+.rows{display:flex;flex-direction:column;gap:6px}
+.rowh,.rowi{display:grid;gap:6px;align-items:center}
+.capas .rowh,.capas .rowi{grid-template-columns:28px repeat(6,minmax(64px,1fr)) 32px}
+.estab .rowh,.estab .rowi{grid-template-columns:repeat(2,minmax(80px,1fr)) repeat(2,minmax(70px,1fr)) minmax(120px,2fr) 32px}
+.rowh{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.rowi .n{font-family:var(--f-mono);color:var(--muted);font-size:.8rem;text-align:center}
+.rows-scroll{overflow-x:auto}
+.rows-scroll>.rows{min-width:640px}
+.x{border:1px solid var(--line);background:transparent;border-radius:5px;cursor:pointer;height:32px;color:var(--muted)}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.92rem}
+.checks label{display:inline-flex;gap:6px;align-items:center}
+.msg{font-size:.9rem;padding:8px 12px;border-radius:6px}
+.msg.err{background:color-mix(in srgb,var(--crit) 15%,var(--surface));color:var(--crit)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 15%,var(--surface));color:var(--ok)}
+
+.empty{padding:28px 20px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty h3{color:var(--ink)}
+.prose{max-width:68ch}
+.prose p{margin:0 0 .7em}
+ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
+.prob{border-left:4px solid var(--warn);display:flex;flex-direction:column;gap:4px}
+.prob p{margin:0;max-width:70ch}
+ul.tips{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+.fres{display:flex;flex-direction:column;gap:14px}
+.res-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
+.fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;background:var(--sunk)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div>
+        <h1>Parte Nivológico Niseko</h1>
+        <div class="sub muted" id="sub">Esquí de travesía · Estación Kutchan (AMeDAS 16217, 176 m)</div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="resumen" aria-selected="true">Resumen</button>
+      <button role="tab" data-tab="parte" aria-selected="false">Pronóstico</button>
+      <button role="tab" data-tab="perfiles" aria-selected="false">Perfiles</button>
+      <button role="tab" data-tab="tests" aria-selected="false">Tests de campo</button>
+      <button role="tab" data-tab="datos" aria-selected="false">Datos</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <main id="main"></main>
+  <footer>
+    <p style="margin:0 0 8px">Fuente: <a href="https://www.jma.go.jp/bosai/amedas/" target="_blank" rel="noopener" style="color:var(--accent)">Agencia Meteorológica de Japón (気象庁), AMeDAS Kutchan 16217</a>. Elaborado a partir de datos del JMA: valores por hora y tipo de precipitación estimado por este parte. No es una publicación del JMA.</p>
+    Los datos vienen de la estación AMeDAS de Kutchan del servicio meteorológico de Japón, a 176 m, en el valle. En la montaña hace más frío y nieva más: usalos como tendencia, no como lo que vas a encontrar en altura. Este parte no reemplaza la observación en terreno ni un boletín de peligro de avalanchas.
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+"use strict";
+/* ====================================================== constantes */
+const ESTACION={id:"KUTCHAN",nombre:"Kutchan (AMeDAS 16217, 176 m)",corto:"Kutchan"};
+const TZ="Asia/Tokyo",TZOFF="+09:00";
+const HOY=new Date().toLocaleDateString("en-CA",{timeZone:TZ});
+const GRANOS={
+  PP:{n:"Precipitation particles",c:"#7fd65a"}, DF:{n:"Decomposing and fragmented particles",c:"#2f8f3d"},
+  RG:{n:"Rounded grains",c:"#f4a9c6"}, FC:{n:"Faceted crystals",c:"#93c9ee"},
+  DH:{n:"Depth hoar",c:"#3561d4"}, SH:{n:"Surface hoar",c:"#df4fd0"},
+  MF:{n:"Melt forms",c:"#e8463c"}, MFcr:{n:"Melt-freeze crust",c:"#a62a24"},
+  IF:{n:"Ice formations",c:"#40d4d4"}
+};
+const DUREZAS=["F","4F","1F","P","K","I"];
+const ORIENT=["N","NE","E","SE","S","SO","O","NO"];
+const DIR16=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+const H=3600e3;
+
+/* ====================================================== estado */
+const S={tab:"resumen",res:null,assets:null,editRes:false,dias:[],tests:[],demo:false,db:null,user:null,myId:null,canWrite:null,canEdit:false,dbReady:false,
+  rango:7,abiertos:new Set(),idxZona:{},names:{},formMsg:null,impMsg:null,importando:false};
+let charts=[];
+
+/* ====================================================== utilidades */
+const $=(s,el=document)=>el.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=1)=>x==null||isNaN(x)?"–":Number(x).toFixed(d).replace(".",",");
+const ddmm=f=>f?f.slice(8,10)+"/"+f.slice(5,7):"–";
+const dir16=g=>g==null?"VRB":DIR16[Math.round(((g%360)+360)%360/22.5)%16];
+const fLocal=(ms,o)=>new Date(ms).toLocaleString("es-AR",Object.assign({timeZone:TZ},o));
+const fechaHora=ms=>fLocal(ms,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+
+/* nieve cayendo: SN, -SHSN, +SN, RASN, SG… pero no BLSN/DRSN (ventisca) ni VC (cercanías) */
+function tokens(wx){return String(wx||"").split(/\s+/).filter(Boolean)}
+function nieva(wx){return tokens(wx).some(t=>{const b=t.replace(/^[-+]/,"");return !/^(BL|DR|VC)/.test(b)&&/SN|SG/.test(b)})}
+function ventisca(wx){return tokens(wx).some(t=>/^[-+]?(BL|DR)SN/.test(t))}
+function intensidad(wx){const t=tokens(wx).find(t=>{const b=t.replace(/^[-+]/,"");return !/^(BL|DR|VC)/.test(b)&&/SN|SG/.test(b)});return !t?0:t[0]==="-"?1:t[0]==="+"?3:2}
+const WX={SN:"nieve",SHSN:"chubascos de nieve",RA:"lluvia",SHRA:"chubascos",DZ:"llovizna",RASN:"lluvia y nieve",SNRA:"nieve y lluvia",SG:"cinarra",GS:"granizo chico",BLSN:"ventisca",DRSN:"nieve barrida",FG:"niebla",BR:"neblina",FZFG:"niebla helada",VCSH:"chubascos cerca",TS:"tormenta"};
+function wxTexto(wx){if(!wx)return "sin fenómenos";return tokens(wx).map(t=>{const p=t[0]==="-"?"débil ":t[0]==="+"?"fuerte ":"";const b=t.replace(/^[-+]/,"");return (WX[b]?(p+WX[b]):t)}).join(", ")}
+
+function datos(){return S.demo?DEMO():{dias:S.dias,tests:S.tests}}
+function reportes(){
+  const seen=new Map();
+  for(const d of datos().dias) for(const r of (d.reportes||[])){const ms=Date.parse(r.t);if(!isNaN(ms))seen.set(ms,Object.assign({ms},r))}
+  return [...seen.values()].sort((a,b)=>a.ms-b.ms);
+}
+function tests(){return datos().tests.slice().sort((a,b)=>a.fecha<b.fecha?1:-1)}
+
+/* ====================================================== datos de ejemplo (solo vista demo, nunca se guardan) */
+let _demo=null;
+function DEMO(){
+  if(_demo) return _demo;
+  /* Temporada simulada de 12 meses, un reporte por hora, parecida a SAWH:
+     - temperatura media ~10 °C en enero y ~1 °C a mediados de julio (mínimo anual),
+       ciclo diario más amplio en verano y anomalías de varios días (frentes fríos) y una ola polar a mediados de julio;
+     - eventos de precipitación más frecuentes con pico entre julio y agosto;
+       nieva si hace ≤ 2 °C, aguanieve hasta 3,5 °C y lluvia por encima;
+     - viento del oeste, más fuerte en primavera-verano; ventisca (BLSN) con viento
+       fuerte, frío y nieve caída en las 48 h previas. */
+  let seed=20260722;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  const gauss=()=>{let u=0;while(!u)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd())};
+  const fin=Math.floor(Date.now()/H)*H, ini=fin-365*24*H, dias={};
+  let anom=0,ev=0,evInt=0,viento=6,ultNieve=-1e15,hs=0;
+  for(let ms=ini;ms<=fin;ms+=H){
+    const loc=new Date(ms-3*H), fecha=loc.toISOString().slice(0,10), hora=loc.getUTCHours();
+    const doy=(Date.UTC(loc.getUTCFullYear(),loc.getUTCMonth(),loc.getUTCDate())-Date.UTC(loc.getUTCFullYear(),0,1))/864e5;
+    const ang=2*Math.PI*(doy-13)/365, inv=(1-Math.cos(ang))/2;           // inv: 0 en enero, 1 a mediados de julio
+    const media=5.7+4.6*Math.cos(ang), amp=3.2-1.8*inv;
+    anom=.96*anom+gauss()*.45*(1+.3*inv);
+    const dd=((doy-208+365+182)%365)-182, wNieve=Math.exp(-.5*(dd/30)**2); // pico de nevadas ~fin de julio
+    viento=Math.max(.5,.9*viento+.1*(5+3.5*(1-inv))+gauss()*.9);
+    const dJul=loc.getUTCMonth()===6?loc.getUTCDate()+hora/24:0, ola=dJul>=6&&dJul<=20?-5*Math.sin(Math.PI*(dJul-6)/14):0; // ola polar a mediados de julio
+    let temp=media+amp*Math.sin(2*Math.PI*(hora-9)/24)+anom+ola, wx=null, dir=Math.round(270+gauss()*25), wind=viento;
+    if(ev<=0&&rnd()<.003+.011*wNieve){ev=Math.round(3+rnd()*15);evInt=rnd()}
+    if(ev>0){
+      ev--;temp-=1.5*wNieve;dir=Math.round(235+gauss()*30);wind=Math.max(wind,7+rnd()*8);
+      const s=evInt<.45?"-":evInt>.88?"+":"";
+      wx=temp<=2?s+(rnd()<.3?"SHSN":"SN"):temp<=3.5?"-RASN":s+(rnd()<.3?"SHRA":"RA");
+      if(nieva(wx)) ultNieve=ms;
+    }
+    if(wind>12&&temp<0&&ms-ultNieve<48*H) wx=wx?wx+" BLSN":"BLSN";
+    const itx=intensidad(wx),lluvia=/RA|DZ/.test(wx||"");
+    const ppH=wx&&(itx||lluvia)?+([0,.4,1.2,2.8][itx||1]*(.6+rnd()*.8)).toFixed(1):0;
+    if(nieva(wx)) hs+=ppH*1.2;
+    hs=Math.max(0,hs*.998-(temp>0?.12*temp:0)-(lluvia&&temp>0?ppH*.3:0));
+    const t=Math.round(temp),dewp=Math.round(temp-1-rnd()*3);
+    (dias[fecha]=dias[fecha]||[]).push({t:new Date(ms).toISOString().slice(0,16)+"Z",temp:t,dewp,rh:Math.round(100*Math.exp(17.625*dewp/(243.04+dewp))/Math.exp(17.625*t/(243.04+t))),
+      dir:((dir%360)+360)%360,wind:+wind.toFixed(1),gust:wind>9?+(wind*(1.4+rnd()*.3)).toFixed(1):null,pres:Math.round(1004+gauss()*8),wx,snow:nieva(wx)?1:0,rain:/RA/.test(wx||"")?1:0,pp:ppH,hs:Math.round(hs),raw:"(simulado)"});
+  }
+  const tests=[{id:"demo1",lugar:"Zona ejemplo A",fecha:new Date(fin-6*24*H).toLocaleDateString("en-CA",{timeZone:TZ}),sitio:"Circo bajo del glaciar (ejemplo)",cota:880,orientacion:"SE",inclinacion:32,hs:78,
+    autor:"demo",capas:[{espesor:12,grano:"PP",dureza:"F"},{espesor:8,grano:"FC",tamano:1,dureza:"4F",temp:-6},{espesor:6,grano:"MFcr",dureza:"K"},{espesor:52,grano:"RG",dureza:"P"}],
+    estabilidad:[{test:"ECT",resultado:"ECTP 18",prof:14,fractura:"Q1",notas:"en facetas sobre costra"}],
+    obs:{avalanchas:false,fisuras:false,whumpfs:true,pen_pie:25,pen_esqui:10},notas:"Ejemplo para mostrar cómo se ve un test cargado."}];
+  const fd=n=>new Date(fin-n*24*H).toLocaleDateString("en-CA",{timeZone:TZ});
+  tests.push(
+   {id:"demo2",lugar:"Zona ejemplo B",fecha:fd(1),sitio:"Ladera alta (ejemplo)",cota:720,orientacion:"S",inclinacion:30,hs:112,autor:"demo",
+    capas:[{espesor:22,grano:"PP",dureza:"F",temp:-3},{espesor:15,grano:"DF",dureza:"4F",temp:-4},{espesor:3,grano:"SH",tamano:4,dureza:"F",temp:-4.5},{espesor:30,grano:"RG",dureza:"1F",temp:-3},{espesor:42,grano:"RG",dureza:"P",temp:-1.5}],
+    estabilidad:[{test:"ECT",resultado:"ECTP 11",prof:37,fractura:"SC",notas:"en escarcha enterrada"}],obs:{avalanchas:true,fisuras:true,whumpfs:false,pen_pie:35,pen_esqui:15},notas:"Ejemplo."},
+   {id:"demo3",lugar:"Zona ejemplo C",fecha:fd(10),sitio:"Hombro del cerro (ejemplo)",cota:950,orientacion:"NE",inclinacion:28,hs:64,autor:"demo",
+    capas:[{espesor:6,grano:"MFcr",dureza:"K",temp:-1},{espesor:20,grano:"RG",dureza:"1F",temp:-2},{espesor:10,grano:"FC",tamano:1.5,dureza:"4F",temp:-1.5},{espesor:28,grano:"MF",dureza:"P",temp:-.5}],
+    estabilidad:[{test:"CT",resultado:"CT 22",prof:26,fractura:"RP",notas:""}],obs:{pen_pie:10,pen_esqui:3},notas:"Ejemplo."},
+   {id:"demo4",lugar:"Zona ejemplo A",fecha:fd(15),sitio:"Circo bajo del glaciar (ejemplo)",cota:860,orientacion:"SE",inclinacion:30,hs:66,autor:"demo",
+    capas:[{espesor:8,grano:"FC",tamano:1,dureza:"4F",temp:-7},{espesor:6,grano:"MFcr",dureza:"K",temp:-4},{espesor:52,grano:"RG",dureza:"P",temp:-1}],
+    estabilidad:[{test:"ECT",resultado:"ECTN 25",prof:8,fractura:"",notas:""}],obs:{pen_pie:15,pen_esqui:5},notas:"Ejemplo, perfil anterior."});
+  _demo={dias:Object.entries(dias).map(([fecha,reportes])=>({fecha,reportes})),tests};return _demo;
+}
+
+/* ====================================================== cálculos */
+function mediaMovil(rs,n=24){let s=0;const out=[];rs.forEach((r,i)=>{s+=r.temp??0;if(i>=n)s-=rs[i-n].temp??0;out.push(i>=n-1?+(s/n).toFixed(2):null)});return out}
+/* duración que representa cada reporte: hasta el siguiente, con tope de 90 min */
+function duraciones(rs){return rs.map((r,i)=>i<rs.length-1?Math.min(rs[i+1].ms-r.ms,1.5*H):.5*H)}
+function horasNieve(rs,desde){const d=duraciones(rs);return rs.reduce((a,r,i)=>a+(r.ms>=desde&&nieva(r.wx)?d[i]/H:0),0)}
+function ciclosHielo(rs,desde){let n=0,prev=null;for(const r of rs){if(r.ms<desde||r.temp==null)continue;const s=r.temp>0?1:r.temp<0?-1:0;if(s&&prev&&s!==prev)n++;if(s)prev=s}return Math.floor(n/2)}
+
+/* ====================================================== render */
+function setTab(t){S.tab=t;S.editRes=false;try{history.replaceState(null,"","#"+t)}catch(e){}render()}
+function render(){
+  charts.forEach(c=>c.destroy());charts=[];
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
+  const rs=reportes();
+  $("#sub").textContent="Esquí de travesía · Estación "+ESTACION.nombre+(rs.length?` · último reporte ${fechaHora(rs[rs.length-1].ms)}`:"");
+  const f={resumen:vResumen,parte:vParte,perfiles:vPerfiles,tests:vTests,datos:vDatos}[S.tab];
+  $("#main").innerHTML=(S.demo?`<div class="banner"><span><b>Temporada simulada.</b> Un año de datos inventados para ver cómo se vería la página; no son mediciones reales y no se guardan.</span><button class="btn small ghost" data-act="demo-off">Volver a los datos reales</button></div>`:"")+f();
+  if(S.tab==="parte") dibujarCharts(rs);
+  if(S.tab==="tests") montarForm();
+}
+function refrescar(){
+  if(S.tab==="resumen"&&S.editRes) return;
+  if(S.tab==="tests"&&$("#ftest")){$("#testsLista").innerHTML=listaTestsHTML()}
+  else render();
+}
+function reading(l,v,u,d){return `<div class="reading"><span class="lbl">${l}</span><span class="v">${v}<small>${u}</small></span><span class="d">${d}</span></div>`}
+
+/* ---------- Resumen: último perfil + problemas probables + tips (automático, editable por Colaboradores) */
+const NOMDEB={FC:"cristales facetados",DH:"escarcha de profundidad",SH:"escarcha de superficie enterrada"};
+const kmh=v=>Math.round(v*3.6);
+function ultimoPerfil(){const ps=tests().filter(t=>(t.capas||[]).some(c=>+c.espesor>0));ps.sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:msTest(b)-msTest(a));return ps[0]||null}
+function capasProf(t){let d=0;return (t.capas||[]).filter(c=>+c.espesor>0).map(c=>{const o=Object.assign({},c,{top:d});d+=+c.espesor;return o})}
+function metricas(rs,desde){
+  const w=rs.filter(r=>r.ms>=desde),ts=w.filter(r=>r.temp!=null).map(r=>+r.temp);
+  let nueva=0,ph=null,hayHs=false;
+  for(const r of rs){if(r.hs==null||r.hs===""||isNaN(r.hs))continue;if(ph!=null&&r.ms>=desde&&+r.hs>ph)nueva+=r.hs-ph;if(r.ms>=desde)hayHs=true;ph=+r.hs}
+  let vN=0,sx=0,sy=0,ultN=-Infinity;
+  for(const r of w){if(nieva(r.wx))ultN=r.ms;if(r.ms-ultN<=12*H&&r.wind!=null){vN=Math.max(vN,+r.wind);if(+r.wind>=4&&r.dir!=null){sx+=Math.sin(r.dir*Math.PI/180)*r.wind;sy+=Math.cos(r.dir*Math.PI/180)*r.wind}}}
+  return {n:w.length,horasN:horasNieve(rs,desde),nueva,hayHs,conNieve:w.some(r=>nieva(r.wx))||nueva>0,
+    vmax:Math.max(0,...w.map(r=>+r.wind||0)),vN,dirN:sx||sy?(Math.atan2(sx,sy)*180/Math.PI+360)%360:null,blsn:w.some(r=>ventisca(r.wx)),
+    tmax:ts.length?Math.max(...ts):null,tmin:ts.length?Math.min(...ts):null,
+    lluvia:w.some(r=>/RA|DZ/.test(r.wx||"")&&(r.temp==null||+r.temp>0)),ciclos:ciclosHielo(rs,desde)};
+}
+const TIPS={
+  persistente:["Elegí pendientes de menos de 30° y alejate de las zonas de poco espesor (bordes de rocas, arbustos, lomos pelados), donde es más fácil llegar a la capa débil.","Los whumpfs y las fisuras son la capa débil avisando: si aparecen, bajá la inclinación y no entres en laderas grandes."],
+  nueva:["Después de una nevada fuerte, esperá 24 a 48 h antes de entrar en pendientes empinadas.","Antes de la ladera grande, probá la nieve en una pendiente chica y segura (test de columna con la pala o un salto con los esquís)."],
+  viento:["Buscá nieve en barlovento o dentro del bosque, lejos de cornisas y de las acumulaciones debajo de las crestas.","Mientras subís, clavá el bastón al revés para sentir cambios de dureza debajo de la superficie."],
+  humeda:["Salí temprano y terminá antes del mediodía en las laderas que reciben sol.","Si con los esquís puestos te hundís más arriba de la bota, la nieve ya está demasiado húmeda: pasate a laderas a la sombra o volvé."]
+};
+const TIPS_GRAL=["Cada persona lleva ARVA, pala y sonda; chequeá los ARVA de todo el grupo antes de salir.","Pasá de a uno las laderas expuestas y esperá en lugares seguros, fuera del recorrido de una posible avalancha.","En las vueltas María, cargá el peso en el esquí de arriba y armá la huella con poca pendiente: cansa menos y es más segura."];
+function analizar(){
+  const rs=reportes(),t=ultimoPerfil(),ahora=rs.length?rs[rs.length-1].ms:Date.now();
+  const m=rs.length?metricas(rs,ahora-72*H):null, mp=t&&rs.length?metricas(rs,msTest(t)):null;
+  const cs=t?capasProf(t):[], sup=cs[0]||null, P=[];
+  if(t){
+    const zona=String(t.lugar||"").trim(), deb=cs.filter(c=>esDebil(c.grano)&&c.top>=5&&c.top<=150);
+    const est=t.estabilidad||[], prop=est.filter(e=>/ECTP|PST.*(END|SF)/i.test(e.resultado||"")), sub=est.filter(e=>/Q1|SC|SP/i.test(e.fractura||""));
+    const o=t.obs||{}, sen=[o.whumpfs&&"whumpfs",o.fisuras&&"fisuras",o.avalanchas&&"avalanchas recientes"].filter(Boolean);
+    const carga=mp&&(mp.horasN>=6||mp.nueva>=10);
+    let sc=(deb.length?2:0)+(prop.length?3:sub.length?2:0)+(sen.length?2:0)+(carga?1:0);
+    if(sc>=2&&(deb.length||prop.length||sub.length)){
+      const d=deb[0],f=prop[0]||sub[0];
+      let tx=`En el perfil de ${zona} del ${ddmm(t.fecha)} `;
+      tx+=d?`hay una capa de ${NOMDEB[d.grano]} (${d.grano}) a ${fmt(d.top,0)} cm de la superficie`:"hay una capa que falla en los tests";
+      if(f) tx+=`${d?", y el ":": el "}${f.resultado||f.test} falló${f.prof!=null&&f.prof!==""?` a ${f.prof} cm`:""}${prop.length?" con propagación":" con fractura súbita"}`;
+      tx+=". ";
+      if(sen.length) tx+=`Además se observaron ${sen.join(", ")}. `;
+      tx+="Este tipo de capa tarda semanas en estabilizarse y se puede disparar desde lejos o desde zonas de poco espesor.";
+      if(carga) tx+=` Desde el perfil nevó ~${fmt(mp.horasN,0)} h${mp.hayHs&&mp.nueva?` (${fmt(mp.nueva,0)} cm nuevos en la estación)`:""}: más peso encima la vuelve más sensible.`;
+      tx+=` Vale sobre todo para orientación ${t.orientacion||"–"}${t.cota?` cerca de ${t.cota} m`:""} y laderas parecidas.`;
+      P.push({tipo:"persistente",titulo:"Capa débil persistente",texto:tx,sc});
+    }
+  }
+  if(m){
+    let sc=m.nueva>=30?4:m.nueva>=15?3:m.horasN>=12?2:m.horasN>=6?1:0;
+    if(sc&&sup&&(sup.grano==="PP"||sup.grano==="DF")&&+sup.espesor>=15)sc+=1;
+    if(sc) P.push({tipo:"nueva",titulo:"Nieve reciente",sc,texto:`En las últimas 72 h nevó ~${fmt(m.horasN,0)} h en ${ESTACION.corto}${m.hayHs&&m.nueva?` (${fmt(m.nueva,0)} cm de nieve nueva medidos)`:""}. La nieve nueva necesita entre 24 y 72 h para asentarse y unirse a la de abajo; mientras tanto puede formar placas que se sueltan con el peso de una persona, sobre todo en laderas de más de 30°.`});
+    if(m.conNieve){
+      const v=m.vN;let s2=v>=9?3:v>=5?2:0;if(m.blsn)s2=Math.max(s2,2);if(s2&&t&&t.obs&&t.obs.fisuras)s2+=1;
+      if(s2){const de=m.dirN!=null?dir16(m.dirN):null,so=m.dirN!=null?dir16(m.dirN+180):null;
+        P.push({tipo:"viento",titulo:"Placas de viento",sc:s2,texto:`Viento${de?` del ${de}`:""} de hasta ${fmt(v,0)} m/s (${kmh(v)} km/h) en la estación mientras nevaba${m.blsn?", con ventisca":""}; en las crestas suele ser bastante más fuerte. El viento arrastra la nieve y la acumula en placas ${so?`en laderas orientadas al ${so} (sotavento)`:"en las laderas de sotavento"}, debajo de crestas y en canaletas. Una placa de viento se siente dura o hueca y se fisura al pisarla.`})}
+    }
+    let s3=m.lluvia?3:m.tmax!=null&&m.tmax>=6?2:m.tmax!=null&&m.tmax>=3?1:0;
+    if(s3&&sup&&sup.grano==="MF")s3+=1;
+    if(s3) P.push({tipo:"humeda",titulo:"Nieve húmeda",sc:s3,texto:`${m.lluvia?"Llovió en la estación":`La máxima llegó a ${fmt(m.tmax,0)} °C en la estación`} en las últimas 72 h. Con calor o lluvia la nieve se humedece y pierde cohesión: aparecen avalanchas de nieve húmeda y bolas que ruedan en laderas soleadas, sobre todo después del mediodía. En ${ESTACION.corto} (176 m) hace más calor que arriba, así que en altura el problema llega más tarde o no llega.`});
+  }
+  P.sort((a,b)=>b.sc-a.sc);
+  let el=P.filter(p=>p.sc>=2).slice(0,2);if(!el.length)el=P.slice(0,1);
+  let tips=el.flatMap(p=>TIPS[p.tipo]);
+  if(m&&!m.conNieve&&m.tmin!=null&&m.tmin<=-3&&(m.ciclos>=1||(sup&&sup.grano==="MFcr"))) tips.push("Con nieve dura o costra, llevá cuchillas (crampones de esquí) y ponelas antes de la traversa expuesta, no en el medio.");
+  tips=tips.concat(TIPS_GRAL).slice(0,6);
+  return {rs,t,m,mp,auto:{problemas:el.map(p=>({titulo:p.titulo,texto:p.texto})),tips,nota:""}};
+}
+function vResumen(){
+  const a=analizar(),t=a.t,m=a.m,ahora=Date.now();
+  if(!t&&!a.rs.length) return `<div class="empty"><h3>Todavía no hay datos para el resumen</h3><div class="prose"><p>El resumen se arma solo con el último perfil cargado en <a href="#tests" data-tab-link="tests">Tests de campo</a> y los datos de la estación de la pestaña <a href="#datos" data-tab-link="datos">Datos</a>.</p></div><button class="btn ghost" data-act="demo-on">Ver con datos de ejemplo</button></div>`;
+  const base=t?t.id:"sin-perfil";
+  const ed=!S.demo&&S.res&&S.res.base===base?S.res:null, viejo=!S.demo&&S.res&&S.res.base!==base;
+  const c=ed||a.auto, puede=!S.demo&&!!S.db&&S.canWrite!==false;
+  let perfil;
+  if(t){
+    const ms=msTest(t),dias=Math.max(0,(ahora-ms)/(24*H)),cls=dias>7?"crit":dias>3?"warn":"";
+    const avisos=[];
+    if(a.mp&&a.mp.horasN>=1) avisos.push(`Nevó ~${fmt(a.mp.horasN,0)} h en ${ESTACION.corto} desde este perfil: las capas de arriba pueden haber cambiado.`);
+    if(dias>7) avisos.push("Perfil de hace más de una semana: tomalo como referencia, no como el estado actual.");
+    const est=(t.estabilidad||[]).map(e=>`<span class="pill ${/ECTP|PST.*End/i.test(e.resultado||"")?"crit":/ECTN|ECTX/i.test(e.resultado||"")?"ok":""}">${esc(e.resultado||e.test)}${e.prof?` @${esc(e.prof)} cm`:""}</span>`).join("");
+    perfil=`<div class="card zona">
+      <div class="zona-head"><h3>Último perfil · ${esc(t.lugar)}</h3><span class="edad ${cls}">${edadTxt(dias)}</span></div>
+      <div class="meta muted">${t.fecha.slice(8,10)}/${t.fecha.slice(5,7)}/${t.fecha.slice(0,4)} · ${esc(t.sitio||"")} · ${esc(t.cota||"–")} m · ${esc(t.orientacion||"–")}${t.inclinacion?" "+esc(t.inclinacion)+"°":""} · HS ${esc(t.hs||"–")} cm · ${esc(nombre(t.autor))}</div>
+      ${avisos.map(x=>`<div class="aviso">${x}</div>`).join("")}
+      ${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[],ancho:420,alto:360})}
+      ${est?`<div>${est}</div>`:""}
+      ${t.notas?`<div class="muted" style="font-size:.85rem">${esc(t.notas)}</div>`:""}
+      ${fotosHTML(t)}
+      <button class="btn small ghost" style="align-self:flex-start" data-ir-zona="${esc(claveZona(t.lugar))}">Ver todos los perfiles de esta zona</button>
+    </div>`;
+  } else perfil=`<div class="empty" style="padding:20px"><span>Todavía no hay perfiles cargados. Los problemas de abajo salen solo de los datos de la estación.</span>${S.demo?"":`<button class="btn small ghost" data-tab-link="tests">Cargar un test</button>`}</div>`;
+  let der;
+  if(S.editRes){
+    der=`<div class="card fres"><h3>Editar resumen</h3>
+      <p class="muted" style="margin:0;font-size:.85rem">Lo que guardes reemplaza al texto automático para el perfil actual. Cuando alguien cargue un perfil más nuevo, el resumen vuelve a generarse solo.</p>
+      ${[0,1].map(i=>{const p=(c.problemas||[])[i]||{};return `<fieldset><legend>Problema ${i+1}${i?" (opcional)":""}</legend><label class="fl">Título<input id="rp_t${i}" maxlength="60" value="${esc(p.titulo||"")}"></label><label class="fl">Descripción<textarea id="rp_x${i}" rows="5">${esc(p.texto||"")}</textarea></label></fieldset>`}).join("")}
+      <fieldset><legend>Tips</legend><label class="fl">Uno por línea<textarea id="r_tips" rows="8">${esc((c.tips||[]).join("\n"))}</textarea></label></fieldset>
+      <fieldset><legend>Nota del equipo (opcional)</legend><label class="fl">Se muestra arriba de los problemas<textarea id="r_nota" rows="3">${esc(c.nota||"")}</textarea></label></fieldset>
+      <div id="rmsg" class="msg err" role="status" hidden></div>
+      <div class="res-acts"><button class="btn accent" type="button" data-act="res-save">Guardar</button><button class="btn ghost" type="button" data-act="res-cancel">Cancelar</button></div></div>`;
+  } else {
+    const ps=c.problemas||[];
+    der=(c.nota?`<div class="aviso">${esc(c.nota)}</div>`:"")+
+      (ps.length?ps.map((p,i)=>`<div class="card prob"><span class="lbl">Problema ${i+1}</span>${p.titulo?`<h3>${esc(p.titulo)}</h3>`:""}${p.texto?`<p>${esc(p.texto)}</p>`:""}</div>`).join("")
+        :`<div class="card prob" style="border-left-color:var(--ok)"><h3>Sin un problema dominante</h3><p>Con el último perfil y los datos de la estación no aparece ningún problema marcado. Igual evaluá cada ladera en el terreno: los datos son del valle.</p></div>`)+
+      ((c.tips||[]).length?`<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Tips para la salida</h3><ul class="tips">${c.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"")+
+      (puede?`<div class="res-acts"><button class="btn small ghost" data-act="res-edit">Editar resumen</button>${ed?`<button class="btn small ghost" data-act="res-auto">Volver al automático</button>`:""}</div>`:"");
+  }
+  return `<section class="panel">
+    <div class="sec-head"><h2>Resumen</h2><span class="muted" style="font-size:.85rem">${ed?`Editado por ${esc(nombre(ed.autor))} · ${esc(fechaHora(Date.parse(ed.editado)))}`:"Generado automáticamente con el último perfil y los datos de la estación"}</span></div>
+    ${viejo&&!S.editRes?`<div class="muted" style="font-size:.82rem">Se cargó un perfil nuevo después de la última edición, así que el resumen volvió a generarse solo.</div>`:""}
+    ${m?`<div class="readings">
+      ${reading("Horas con nieve",fmt(m.horasN,0),"h","últimas 72 h")}
+      ${m.hayHs?reading("Nieve nueva",fmt(m.nueva,0),"cm","últimas 72 h"):""}
+      ${reading("Viento máximo",fmt(m.vmax,0),"m/s",`${kmh(m.vmax)} km/h · últimas 72 h`)}
+      ${reading("Temperatura",m.tmin==null?"–":fmt(m.tmin,0)+" / "+fmt(m.tmax,0),"°C","mín / máx 72 h")}
+    </div>`:""}
+    <div class="grid g2" style="align-items:start">
+      <div class="min0">${perfil}</div>
+      <div class="min0" style="display:flex;flex-direction:column;gap:14px">${der}</div>
+    </div>
+    ${t?leyendaGranos():""}
+    <p class="muted" style="font-size:.82rem;margin:0">Los problemas y tips salen de reglas simples sobre el último perfil y los datos de ${ESTACION.corto}; las personas que cargan perfiles pueden corregirlos. No es un boletín de peligro de avalanchas.</p>
+  </section>`;
+}
+async function guardarResumen(btn){
+  const a=analizar(),base=a.t?a.t.id:"sin-perfil",msg=$("#rmsg");
+  const problemas=[0,1].map(i=>({titulo:$("#rp_t"+i).value.trim(),texto:$("#rp_x"+i).value.trim()})).filter(p=>p.titulo||p.texto);
+  const tips=$("#r_tips").value.split("\n").map(s=>s.trim().replace(/^[-•*]\s*/,"")).filter(Boolean);
+  const nota=$("#r_nota").value.trim();
+  if(!problemas.length&&!tips.length){msg.textContent="Cargá al menos un problema o un tip.";msg.hidden=false;return}
+  btn.disabled=true;
+  try{await S.db.doc("resumen/actual").set({base,problemas,tips,nota,autor:S.myId,editado:new Date().toISOString()});S.editRes=false;render()}
+  catch(err){btn.disabled=false;msg.textContent=err&&err.code==="invalid_argument"?"No tenés permiso para editar el resumen.":"No se pudo guardar. Probá de nuevo en unos segundos.";msg.hidden=false}
+}
+
+/* ---------- Pronóstico */
+function vParte(){return vParteMet()}
+
+/* ---------- Últimos perfiles por zona */
+/* zonas de texto libre: se agrupan sin distinguir mayúsculas, tildes ni espacios; orden por perfil más reciente */
+function claveZona(z){return String(z||"").trim().replace(/\s+/g," ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+function zonasConPerfil(){const m=new Map();for(const t of tests()){if(!(t.capas||[]).some(c=>+c.espesor>0))continue;const k=claveZona(t.lugar);if(!k)continue;if(!m.has(k))m.set(k,{k,nom:String(t.lugar).trim(),ps:[]});m.get(k).ps.push(t)}return [...m.values()]}
+function zonasUsadas(){const m=new Map();for(const t of tests()){const k=claveZona(t.lugar);if(k&&!m.has(k))m.set(k,String(t.lugar).trim())}return [...m.values()]}
+function msTest(t){const c=Date.parse(t.creado||"");return !isNaN(c)?c:Date.parse(t.fecha+"T12:00:00"+TZOFF)}
+function edadTxt(d){return d<1?"hoy":d<2?"ayer":`hace ${Math.floor(d)} días`}
+function vPerfiles(){
+  const rs=reportes(),ahora=Date.now();
+  const zs=zonasConPerfil();
+  if(!zs.length) return `<section class="panel"><div class="sec-head"><h2>Perfiles</h2></div><div class="empty" style="padding:20px"><span>Todavía no hay perfiles cargados. Cada zona aparece acá cuando alguien carga un perfil con ese nombre de zona.</span>${S.demo?"":`<button class="btn small ghost" data-tab-link="tests">Cargar un test</button>`}</div></section>`;
+  if(!S.zonaSel||!zs.some(z=>z.k===S.zonaSel)) S.zonaSel=zs[0].k;
+  const zona=zs.find(z=>z.k===S.zonaSel),nom=zona.nom;
+  const ps=zona.ps.slice().sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:msTest(b)-msTest(a));
+  const cards=ps.map((t,i)=>{
+    const ms=msTest(t),dias=Math.max(0,(ahora-ms)/(24*H));
+    const hN=rs.length?horasNieve(rs,ms):0;
+    const cls=dias>7?"crit":dias>3?"warn":"";
+    const avisos=[];
+    if(i===0&&hN>=1) avisos.push(`Nevó ~${fmt(hN,0)} h en ${ESTACION.corto} desde este perfil: las capas de arriba pueden haber cambiado.`);
+    if(i===0&&dias>7) avisos.push("Perfil de hace más de una semana: tomalo como referencia, no como el estado actual.");
+    const est=(t.estabilidad||[]).map(e=>`<span class="pill ${/ECTP|PST.*End/i.test(e.resultado||"")?"crit":/ECTN|ECTX/i.test(e.resultado||"")?"ok":""}">${esc(e.resultado||e.test)}${e.prof?` @${esc(e.prof)} cm`:""}</span>`).join("");
+    const o=t.obs||{},sen=[o.avalanchas&&"avalanchas recientes",o.fisuras&&"fisuras",o.whumpfs&&"whumpfs"].filter(Boolean);
+    return `<div class="card zona">
+      <div class="zona-head"><h3>${t.fecha.slice(8,10)}/${t.fecha.slice(5,7)}/${t.fecha.slice(0,4)}${i===0?' <span class="pill ok">más reciente</span>':''}</h3><span class="edad ${cls}">${edadTxt(dias)}</span></div>
+      <div class="meta muted">${esc(t.sitio||"")} · ${t.cota||"–"} m · ${t.orientacion||"–"}${t.inclinacion?" "+t.inclinacion+"°":""} · HS ${t.hs||"–"} cm · ${esc(nombre(t.autor))}</div>
+      ${avisos.map(a=>`<div class="aviso">${a}</div>`).join("")}
+      ${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[],ancho:420,alto:380})}
+      ${est?`<div>${est}</div>`:""}
+      ${sen.length?`<div style="color:var(--crit);font-size:.85rem">Señales: ${sen.join(", ")}</div>`:""}
+      ${fotosHTML(t)}
+    </div>`;
+  });
+  return `<section class="panel"><div class="sec-head"><h2>Perfiles</h2><label class="fl" style="min-width:220px">Zona<select id="selZona">${zs.map(z=>`<option value="${esc(z.k)}"${z.k===S.zonaSel?" selected":""}>${esc(z.nom)} (${z.ps.length})</option>`).join("")}</select></label></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Evolución del manto · ${esc(nom)}</h3>
+      ${serieZonaSVG(ps)}
+      <div class="muted" style="font-size:.8rem">Cada columna es un perfil, desde la superficie (0) hacia abajo hasta el suelo; los colores son el tipo de grano. Las líneas rojas marcan dónde falló un test de estabilidad. Ojo: los perfiles pueden ser de distinta cota y orientación dentro de la zona.</div></div>
+    <p class="muted" style="font-size:.85rem;margin:0">${ps.length===1?"1 perfil":ps.length+" perfiles"} en ${esc(nom)}, del más reciente al más viejo. Cada perfil vale para la cota y orientación donde se hizo la calicata.</p>
+    <div class="zonas">${cards.join("")}</div>${leyendaGranos()}
+    <div class="legend" style="color:var(--muted)"><span><i style="background:var(--snow)"></i>temperatura de la nieve</span><span><i style="background:var(--crit)"></i>falla en test de estabilidad</span><span><i style="background:var(--accent)"></i>capa débil (FC, DH, SH)</span></div></section>`;
+}
+function vParteMet(){
+  const rs=reportes();
+  if(!rs.length) return `<div class="empty"><h3>Todavía no hay datos de ${ESTACION.corto}</h3><div class="prose"><p>Corré <code>kutchan_amedas.py</code> (o <code>run()</code> en Jupyter): además de guardar en <code>nieve.db</code>, genera <code>amedas_web.json</code>. Subilo en la pestaña <a href="#datos" data-tab-link="datos">Datos</a>.</p></div><button class="btn ghost" data-act="demo-on">Ver con datos de ejemplo</button></div>`;
+  const u=rs[rs.length-1], ahora=u.ms;
+  const ult24=rs.filter(r=>r.ms>ahora-24*H&&r.temp!=null).map(r=>r.temp);
+  const h24=horasNieve(rs,ahora-24*H),h72=horasNieve(rs,ahora-72*H),h7=horasNieve(rs,ahora-168*H);
+  const ciclos=ciclosHielo(rs,ahora-168*H);
+  const ultNieve=[...rs].reverse().find(r=>nieva(r.wx));
+  let nueva24=0,ph=null;for(const r of rs){if(r.hs==null||r.hs===""||isNaN(r.hs))continue;if(ph!=null&&r.ms>ahora-24*H&&+r.hs>ph)nueva24+=r.hs-ph;ph=+r.hs}
+  return `<section class="panel">
+    <div class="sec-head"><h2>Último reporte · ${fechaHora(u.ms)}</h2><span class="muted" style="font-size:.88rem">${esc(wxTexto(u.wx))}</span></div>
+    <div class="readings">
+      ${reading("Temperatura",fmt(u.temp,0),"°C",ult24.length?`24 h: ${fmt(Math.min(...ult24),0)} / ${fmt(Math.max(...ult24),0)} °C`:"")}
+      ${reading("Viento",fmt(u.wind,0),"m/s",`${dir16(u.dir)}${u.gust?` · ráfagas ${fmt(u.gust,0)} m/s`:""}`)}
+      ${reading("Horas con nieve",fmt(h24,0),"h 24 h",`72 h: ${fmt(h72,0)} h · 7 días: ${fmt(h7,0)} h`)}
+      ${reading("Última nevada",ultNieve?fLocal(ultNieve.ms,{day:"2-digit",month:"2-digit"}):"–","",ultNieve?`${fLocal(ultNieve.ms,{hour:"2-digit",minute:"2-digit"})} h · ${esc(wxTexto(ultNieve.wx))}`:"sin nieve en los datos")}
+      ${reading("Ciclos hielo-deshielo",String(ciclos),"",`cruces de 0 °C ida y vuelta, 7 días`)}
+      ${u.hs!=null&&u.hs!==""?reading("Altura de nieve",fmt(u.hs,0),"cm",`nieve nueva 24 h: ${fmt(nueva24,0)} cm`):""}
+      ${reading("Humedad",fmt(u.rh,0),"%",`punto de rocío ${fmt(u.dewp,0)} °C`)}
+    </div>
+    <div class="raw">${esc(u.raw||"")}</div>
+    <div class="sec-head"><h2>Series</h2>
+      ${S.demo?"":`<button class="btn small ghost" data-act="demo-on">Ver temporada simulada</button>`}
+      <div class="seg" role="group" aria-label="Rango">${[[3,"3 días"],[7,"7 días"],[30,"30 días"],[90,"90 días"],[0,"Todo"]].map(([r,l])=>`<button data-rango="${r}" aria-pressed="${S.rango===r}">${l}</button>`).join("")}</div></div>
+    ${window.Chart?`
+    <div class="chart-panel">
+      <h3>Temperatura</h3>
+      <div class="legend"><span><i style="background:var(--ch-temp)"></i>Temperatura</span><span><i style="background:var(--ch-ma)"></i>Temperatura media móvil (24 med.)</span><span><i style="background:var(--ch-zero)"></i>0 °C</span><span><i class="box" style="background:var(--ch-warm);opacity:.5"></i>sobre 5</span><span><i class="box" style="background:var(--ch-thaw);opacity:.5"></i>0 a 5</span><span><i class="box" style="background:var(--ch-mid);opacity:.45"></i>0 a −5</span><span><i class="box" style="background:var(--ch-cold);opacity:.5"></i>−5 a −20</span></div>
+      <div class="chart-box"><canvas id="cT" aria-label="Temperatura en ${ESTACION.corto} con media móvil de 24 mediciones"></canvas></div>
+    </div>
+    <div class="chart-panel">
+      <h3>Precipitación y nieve acumulada</h3>
+      <div class="legend"><span><i class="box" style="background:var(--ch-pp)"></i>precipitación del día (cm de agua)</span><span><i style="background:var(--ch-snow)"></i>nieve nueva acumulada en el rango (cm)</span></div>
+      <div class="chart-box"><canvas id="cN" aria-label="Precipitación diaria y nieve acumulada"></canvas></div>
+      <div class="note" id="nNota">La nieve acumulada suma la nieve nueva de cada día (lo que sube la altura de nieve medida) dentro del rango elegido.</div>
+    </div>`:`<div class="msg err">No se pudo cargar la librería de gráficos. Recargá la página.</div>`}
+  </section>`;
+}
+function dibujarCharts(rsAll){
+  if(!window.Chart||!$("#cT")) return;
+  const fin=rsAll[rsAll.length-1].ms;
+  const ini=S.rango?fin-S.rango*24*H:rsAll[0].ms;
+  /* media móvil sobre toda la serie, como rolling(24) en pandas, y después se recorta el rango */
+  const maAll=mediaMovil(rsAll);
+  const idx=rsAll.map((r,i)=>i).filter(i=>rsAll[i].ms>=ini);
+  const rs=idx.map(i=>rsAll[i]), ma=idx.map(i=>maAll[i]);
+  const C=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const TXT=C("--ch-text"),GRID=C("--ch-grid"),PANEL=C("--ch-panel");
+  Chart.defaults.font.family=C("--f-body")||"sans-serif";Chart.defaults.color=TXT;
+  const spanDias=(fin-ini)/(24*H);
+  const xScale={type:"linear",min:ini,max:fin,grid:{color:GRID,lineWidth:.8},border:{color:GRID},
+    title:{display:true,text:"Fecha",color:TXT},
+    ticks:{color:TXT,maxRotation:0,autoSkipPadding:18,stepSize:spanDias<=4?6*H:spanDias<=10?24*H:spanDias<=40?3*24*H:spanDias<=120?7*24*H:30*24*H,
+      callback:v=>spanDias<=4?fLocal(v,{day:"2-digit",month:"2-digit",hour:"2-digit"})+" h":fLocal(v,{day:"2-digit",month:"2-digit"})}};
+  const panelBg={id:"panelBg",beforeDraw(ch){const a=ch.chartArea;ch.ctx.save();ch.ctx.fillStyle=PANEL;ch.ctx.fillRect(a.left,a.top,a.right-a.left,a.bottom-a.top);ch.ctx.restore()}};
+  const bandas={id:"bandas",beforeDatasetsDraw(ch){const y=ch.scales.y,a=ch.chartArea,ctx=ch.ctx;
+    const band=(y0,y1,col,al)=>{const p0=y.getPixelForValue(Math.max(y0,y.min)),p1=y.getPixelForValue(Math.min(y1,y.max));ctx.globalAlpha=al;ctx.fillStyle=col;ctx.fillRect(a.left,p1,a.right-a.left,p0-p1)};
+    ctx.save();band(5,20,C("--ch-warm"),.26);band(0,5,C("--ch-thaw"),.26);band(-5,0,C("--ch-mid"),.26);band(-20,-5,C("--ch-cold"),.24);
+    ctx.globalAlpha=1;ctx.strokeStyle=C("--ch-zero");ctx.lineWidth=1.5;ctx.setLineDash([6,4]);const p=y.getPixelForValue(0);ctx.beginPath();ctx.moveTo(a.left,p);ctx.lineTo(a.right,p);ctx.stroke();ctx.restore()}};
+  const tooltip={backgroundColor:C("--ch-bg"),borderColor:GRID,borderWidth:1,titleColor:"#14284A",bodyColor:TXT,
+    callbacks:{title:it=>fechaHora(it[0].parsed.x)+" h",afterBody:it=>{const r=rs.find(r=>r.ms===it[0].parsed.x);return r&&r.wx?wxTexto(r.wx):""}}};
+  const legendOff={display:false};
+  const temps=rs.filter(r=>r.temp!=null).map(r=>r.temp);
+  const ymin=Math.min(-30,Math.floor(Math.min(...temps,0)/5)*5),ymax=Math.max(30,Math.ceil(Math.max(...temps,0)/5)*5);
+
+  charts.push(new Chart($("#cT"),{type:"line",plugins:[panelBg,bandas],
+    data:{datasets:[
+      {label:"Temperatura",data:rs.map(r=>({x:r.ms,y:r.temp})),borderColor:C("--ch-temp"),borderWidth:1.6,pointRadius:0,tension:0},
+      {label:"Media móvil (24 med.)",data:rs.map((r,i)=>({x:r.ms,y:ma[i]})),borderColor:C("--ch-ma"),borderWidth:1.5,pointRadius:0,spanGaps:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},parsing:false,
+      plugins:{legend:legendOff,tooltip},
+      scales:{x:xScale,y:{min:ymin,max:ymax,grid:{color:GRID,lineWidth:.8},border:{color:GRID},ticks:{color:TXT,stepSize:10},title:{display:true,text:"Temp (°C)",color:TXT}}}}}));
+
+  /* precipitación diaria (barras, eje izq.) y nieve nueva acumulada (línea, eje der.)
+     nieve nueva = suma de las subidas de la altura de nieve (hs), como calcula el JMA el 降雪量 */
+  const diaDe=ms=>new Date(ms).toLocaleDateString("en-CA",{timeZone:TZ});
+  const porDia=new Map();let prevHs=null;
+  for(const r of rsAll){
+    const k=diaDe(r.ms),d=porDia.get(k)||{pp:0,hayPP:false,nueva:0,hayHs:false};
+    if(r.pp!=null&&r.pp!==""&&!isNaN(r.pp)){d.pp+=+r.pp;d.hayPP=true}
+    if(r.hs!=null&&r.hs!==""&&!isNaN(r.hs)){if(prevHs!=null&&+r.hs>prevHs)d.nueva+=r.hs-prevHs;prevHs=+r.hs;d.hayHs=true}
+    porDia.set(k,d);
+  }
+  const diasR=[...porDia.entries()].map(([k,d])=>Object.assign({ms:Date.parse(k+"T12:00:00"+TZOFF)},d)).filter(d=>d.ms>=ini-12*H&&d.ms<=fin+12*H).sort((a,b)=>a.ms-b.ms);
+  let accN=0;const ppSer=[],acSer=[];
+  for(const d of diasR){accN+=d.nueva;ppSer.push({x:d.ms,y:d.hayPP?+(d.pp/10).toFixed(2):null});acSer.push({x:d.ms,y:d.hayHs?+accN.toFixed(1):null})}
+  const hayPP=diasR.some(d=>d.hayPP),hayHs=diasR.some(d=>d.hayHs);
+  const maxN=Math.max(0,...ppSer.map(p=>p.y??0),...acSer.map(p=>p.y??0)),yMaxN=Math.ceil(maxN)+2;
+  if((!hayPP||!hayHs)&&$("#nNota")) $("#nNota").textContent=!hayPP&&!hayHs
+    ?"Los datos cargados (METAR de SAWH) no traen milímetros de precipitación ni altura de nieve, así que este gráfico queda vacío hasta que carguemos datos de una estación que los mida, como Kutchan."
+    :!hayPP?"Los datos cargados no traen milímetros de precipitación; solo se muestra la nieve acumulada.":"Los datos cargados no traen altura de nieve; solo se muestra la precipitación.";
+  const snowCol=C("--ch-snow"),blsnCol=C("--ch-blsn");
+  const tramos={id:"tramos",beforeDatasetsDraw(ch){const x=ch.scales.x,a=ch.chartArea,ctx=ch.ctx;ctx.save();
+    rs.forEach((r,i)=>{const x0=x.getPixelForValue(r.ms),x1=x.getPixelForValue(r.ms+dur[i]);const w=Math.max(x1-x0,1);
+      const it=intensidad(r.wx);
+      if(it){ctx.globalAlpha=[0,.16,.28,.42][it];ctx.fillStyle=snowCol;ctx.fillRect(x0,a.top,w,a.bottom-a.top)}
+      if(ventisca(r.wx)){ctx.globalAlpha=.35;ctx.fillStyle=blsnCol;ctx.fillRect(x0,a.bottom-10,w,10)}});
+    ctx.restore()}};
+  charts.push(new Chart($("#cN"),{type:"bar",plugins:[panelBg],
+    data:{datasets:[
+      {type:"bar",label:"Precipitación del día",data:ppSer,backgroundColor:C("--ch-pp"),borderWidth:0,barPercentage:.85,categoryPercentage:1,yAxisID:"y",order:2},
+      {type:"line",label:"Nieve acumulada",data:acSer,borderColor:snowCol,backgroundColor:snowCol,borderWidth:2,pointRadius:diasR.length>45?0:2.5,tension:0,yAxisID:"y",order:1},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},parsing:false,
+      plugins:{legend:legendOff,tooltip:Object.assign({},tooltip,{callbacks:{title:it=>fLocal(it[0].parsed.x,{weekday:"short",day:"2-digit",month:"2-digit"}),
+        label:it=>it.parsed.y==null?null:it.datasetIndex===0?`Precipitación: ${fmt(it.parsed.y,2)} cm`:`Nieve acumulada: ${fmt(it.parsed.y,0)} cm`}})},
+      scales:{x:Object.assign({},xScale,{min:ini-12*H,max:fin+12*H}),
+        y:{beginAtZero:true,min:0,max:yMaxN,grid:{color:GRID,lineWidth:.8},border:{color:GRID},ticks:{color:TXT},title:{display:true,text:"cm",color:TXT}}}}}));
+}
+
+/* ---------- Perfil medido (SVG) */
+function perfilSVG(capasBT,{alto=320,ancho=520,estab=[]}={}){
+  const hs=Math.max(capasBT.reduce((a,c)=>a+(+c.esp||0),0),1);
+  const top=hs;
+  const okT=c=>c.temp!=null&&c.temp!==""&&!isNaN(+c.temp);
+  const conT=capasBT.some(okT);
+  const L=44,R=ancho-90,T=conT?34:14,B=alto-34,W=R-L,Hh=B-T;
+  const y=h=>B-h/top*Hh, xw=d=>(Math.max(1,DUREZAS.indexOf(d)+1))/6*W;
+  let s=`<svg class="profile-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Perfil de capas medido" style="max-width:${ancho}px">`;
+  const pasoP=hs>100?20:10,profs=[];for(let d=0;d<=hs;d+=pasoP)profs.push(d);if(hs-profs[profs.length-1]>=pasoP*.4)profs.push(hs);
+  for(const d of profs){const yy=y(hs-d);s+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${fmt(d,0)}</text>`}
+  DUREZAS.forEach((d,i)=>{const x=R-(i+1)/6*W;s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${B}" stroke="var(--line)"/><text x="${x}" y="${B+16}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${d}</text>`});
+  s+=`<text x="2" y="${conT?T-20:9}" text-anchor="start" font-size="10" fill="var(--muted)">prof. cm</text><text x="${R}" y="${B+30}" text-anchor="end" font-size="10" fill="var(--muted)">dureza (mano) →</text>`;
+  let h0=0;
+  for(const c of capasBT){
+    const e=+c.esp||0;if(e<=0)continue;
+    const y1=y(h0+e),y0=y(h0),w=xw(c.dureza),g=GRANOS[c.grano]||{c:"#bbbbbb",n:c.grano};
+    s+=`<rect x="${R-w}" y="${y1}" width="${w}" height="${Math.max(y0-y1,.8)}" fill="${g.c}" stroke="var(--surface)" stroke-width="1"><title>${esc(g.n)} · ${fmt(e,0)} cm · ${c.dureza}</title></rect>`;
+    if(y0-y1>=13) s+=`<text x="${R-w+5}" y="${(y0+y1)/2+4}" font-size="11" fill="#111111" font-family="var(--f-mono)">${c.grano}</text>`;
+    if(c.debil) s+=`<rect x="${R-w}" y="${y1}" width="${w}" height="${Math.max(y0-y1,1.5)}" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="${R+8}" y="${(y0+y1)/2+4}" font-size="11" fill="var(--accent)" font-weight="600">capa débil</text>`;
+    h0+=e;
+  }
+  for(const e of estab){if(e.prof==null||e.prof==="")continue;const hh=hs-(+e.prof);if(hh<0)continue;
+    const yy=y(hh);s+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--crit)" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${L+4}" y="${yy-4}" font-size="11" fill="var(--crit)" font-family="var(--f-mono)">${esc(e.resultado||e.test)}</text>`}
+  if(conT){
+    const ts=[];let hh=0;
+    for(const c of capasBT){const e=Math.max(+c.esp||0,0);if(e>0&&okT(c))ts.push([hh+e/2,+c.temp]);hh+=e}
+    const tmin=Math.min(-10,Math.floor(Math.min(...ts.map(p=>p[1]))/5)*5),xt=t=>R-Math.min(Math.max(t,tmin),0)/tmin*W;
+    for(let t=0;t>=tmin;t-=5){const x=xt(t);s+=`<line x1="${x}" x2="${x}" y1="${T-4}" y2="${T}" stroke="var(--snow)"/><text x="${x}" y="${T-8}" text-anchor="middle" font-size="10" fill="var(--snow)" font-family="var(--f-mono)">${t}</text>`}
+    s+=`<text x="${R+8}" y="${T-8}" font-size="10" fill="var(--snow)">°C</text>`;
+    const pts=ts.slice().sort((a,b)=>b[0]-a[0]);
+    if(pts.length>1) s+=`<polyline points="${pts.map(([h,t])=>xt(t).toFixed(1)+","+y(h).toFixed(1)).join(" ")}" fill="none" stroke="var(--snow)" stroke-width="2"/>`;
+    pts.forEach(([h,t])=>{s+=`<circle cx="${xt(t).toFixed(1)}" cy="${y(h).toFixed(1)}" r="3" fill="var(--snow)"><title>${fmt(t,1)} °C</title></circle>`});
+  }
+  s+=`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/></svg>`;
+  return `<div class="svg-scroll">${s}</div>`;
+}
+const esDebil=g=>g==="FC"||g==="DH"||g==="SH";
+/* serie temporal de perfiles de una zona: una columna por perfil, apilada con sus capas */
+function serieZonaSVG(ps){
+  const arr=ps.slice().sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:msTest(a)-msTest(b));
+  if(!arr.length) return "";
+  const ancho=900,alto=320,L=46,R=ancho-14,T=18,B=alto-40,W=R-L,Hh=B-T;
+  const msF=t=>Date.parse(t.fecha+"T12:00:00"+TZOFF);
+  let x0=msF(arr[0]),x1=msF(arr[arr.length-1]);const pad=Math.max((x1-x0)*.05,3*24*H);x0-=pad;x1+=pad;
+  const hsOf=t=>(t.capas||[]).reduce((a,c)=>a+(+c.espesor>0?+c.espesor:0),0);
+  const top=Math.ceil(Math.max(10,...arr.map(hsOf))/20)*20;
+  const X=v=>L+(v-x0)/(x1-x0)*W, Y=d=>T+d/top*Hh;
+  const bw=Math.max(2,Math.min(9,W/arr.length*.3));
+  let s=`<svg class="profile-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Evolución de los perfiles de la zona">`;
+  const paso=top>100?20:10;
+  for(let h=0;h<=top;h+=paso) s+=`<line x1="${L}" x2="${R}" y1="${Y(h)}" y2="${Y(h)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(h)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${h}</text>`;
+  s+=`<text x="2" y="${T-6}" text-anchor="start" font-size="10" fill="var(--muted)">prof. cm</text>`;
+  const fechas=[...new Set(arr.map(t=>t.fecha))];
+  const ticks=fechas.length<=14?fechas.map(f=>Date.parse(f+"T12:00:00"+TZOFF)):Array.from({length:8},(_,i)=>x0+pad+(x1-x0-2*pad)*i/7);
+  for(const v of ticks){const x=X(v);s+=`<line x1="${x}" x2="${x}" y1="${B}" y2="${B+4}" stroke="var(--muted)"/><text x="${x}" y="${B+17}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${fLocal(v,{day:"2-digit",month:"2-digit"})}</text>`}
+  s+=`<text x="${R}" y="${B+34}" text-anchor="end" font-size="10" fill="var(--muted)">fecha →</text>`;
+  for(const t of arr){
+    const xc=X(msF(t)),hs=hsOf(t);let h0=0;
+    for(const c of capasTestBT(t).slice().reverse()){const e=+c.esp||0;if(e<=0)continue;const g=GRANOS[c.grano]||{c:"#bbbbbb",n:c.grano};
+      s+=`<rect x="${(xc-bw/2).toFixed(1)}" y="${Y(h0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(Y(h0+e)-Y(h0),.8).toFixed(1)}" fill="${g.c}" stroke="var(--surface)" stroke-width=".6"><title>${ddmm(t.fecha)} · ${esc(t.sitio||"")} · ${esc(g.n)} · ${fmt(h0,0)}–${fmt(h0+e,0)} cm · ${c.dureza}</title></rect>`;h0+=e}
+    for(const e of (t.estabilidad||[])){if(e.prof==null||e.prof==="")continue;const pf=+e.prof;if(pf>hs)continue;
+      s+=`<line x1="${(xc-bw/2-4).toFixed(1)}" x2="${(xc+bw/2+4).toFixed(1)}" y1="${Y(pf).toFixed(1)}" y2="${Y(pf).toFixed(1)}" stroke="var(--crit)" stroke-width="2"><title>${esc(e.resultado||e.test)} @${esc(e.prof)} cm</title></line>`}
+  }
+  s+=`<line x1="${L}" x2="${R}" y1="${T}" y2="${T}" stroke="var(--ink)" stroke-width="1.5"/></svg>`;
+  return `<div class="svg-scroll">${s}</div>`;
+}
+function capasTestBT(t){return (t.capas||[]).filter(c=>+c.espesor>0).slice().reverse().map(c=>({esp:+c.espesor,grano:c.grano,dureza:c.dureza,debil:esDebil(c.grano),temp:c.temp}))}
+function leyendaGranos(){return `<div class="grains">${Object.entries(GRANOS).map(([k,g])=>`<span><i style="background:${g.c}"></i><b class="mono">${k}</b> ${g.n}</span>`).join("")}</div>`}
+
+/* ---------- Tests */
+function nombre(id){if(id==="demo")return "Ejemplo";return S.names[id]||(id&&id===S.myId?"Vos":"Alguien")}
+function testResumen(t){
+  const est=(t.estabilidad||[]).map(e=>`<span class="pill ${/ECTP|PST.*End/i.test(e.resultado||"")?"crit":/ECTN|ECTX/i.test(e.resultado||"")?"ok":""}">${esc(e.resultado||e.test)}${e.prof?` @${esc(e.prof)} cm`:""}</span>`).join("");
+  const o=t.obs||{};const obs=[o.avalanchas&&"avalanchas recientes",o.fisuras&&"fisuras",o.whumpfs&&"whumpfs"].filter(Boolean);
+  return `<div class="meta"><b>${esc(t.sitio||t.lugar||"")}</b> · ${t.cota||"–"} m · ${t.orientacion||"–"} ${t.inclinacion?t.inclinacion+"°":""} · HS ${t.hs||"–"} cm · ${(t.capas||[]).length} capas<div>${est}</div>
+    ${obs.length?`<div style="color:var(--crit);font-size:.85rem">Señales: ${obs.join(", ")}</div>`:""}
+    ${o.pen_pie||o.pen_esqui?`<div class="muted" style="font-size:.85rem">Penetración: pie ${o.pen_pie||"–"} cm · esquí ${o.pen_esqui||"–"} cm</div>`:""}
+    ${t.notas?`<div class="muted" style="font-size:.85rem">${esc(t.notas)}</div>`:""}
+    ${fotosHTML(t)}
+    <div class="muted" style="font-size:.78rem">Cargado por ${esc(nombre(t.autor))}</div></div>`;
+}
+function listaTestsHTML(){
+  const ts=tests();
+  if(!ts.length) return `<div class="empty"><h3>Sin tests cargados</h3><p class="prose">Los tests que cargue el equipo aparecen acá, con su perfil de capas.</p></div>`;
+  return `<div class="test-list">${ts.map(t=>{const ab=S.abiertos.has(t.id);return `<div class="test-item"><div class="date">${ddmm(t.fecha)}<small>${esc(t.lugar||"")}</small></div>${testResumen(t)}
+    <div class="acts">${(t.capas||[]).length?`<button class="btn small ghost" data-ver="${esc(t.id)}" aria-expanded="${ab}">${ab?"Ocultar perfil":"Ver perfil"}</button>`:""}${!S.demo&&(t.autor===S.myId||S.canEdit)?`<button class="btn small ghost" data-del="${esc(t.id)}">Borrar</button>`:""}</div>
+    ${ab?`<div class="perfil">${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[]})}${leyendaGranos()}</div>`:""}</div>`}).join("")}</div>`;
+}
+function vTests(){
+  let form;
+  if(S.demo) form=`<p class="muted">Salí de la vista de ejemplo para cargar un test real.</p>`;
+  else if(!S.db) form=`<p class="muted">${S.dbReady?"La carga de tests no está disponible en esta vista. Abrí la página desde claude.ai con tu cuenta.":"Conectando con la base…"}</p>`;
+  else if(S.canWrite===false) form=`<div class="msg err">Tu acceso es de solo lectura. Para cargar tests, pedile a quien administra la página que te comparta con permiso de Colaborador.</div>`;
+  else form=formHTML();
+  return `<section class="panel"><div class="grid g2" style="align-items:start">
+    <div class="min0" style="display:flex;flex-direction:column;gap:12px"><h2>Tests cargados</h2><div id="testsLista">${listaTestsHTML()}</div></div>
+    <div class="card min0"><h2 style="margin-bottom:12px">Cargar test de campo</h2>${form}</div></div></section>`;
+}
+const opt=(arr,sel)=>arr.map(v=>`<option${v===sel?" selected":""}>${v}</option>`).join("");
+function capaRow(i){return `<div class="rowi"><span class="n">${i+1}</span>
+  <input type="number" step="0.5" min="0" name="c_esp" id="c_esp_${i}" aria-label="Espesor capa ${i+1}" placeholder="cm">
+  <select name="c_grano" id="c_grano_${i}" aria-label="Grano capa ${i+1}">${opt(Object.keys(GRANOS),"RG")}</select>
+  <input type="number" step="0.25" min="0" name="c_tam" id="c_tam_${i}" aria-label="Tamaño capa ${i+1}" placeholder="mm">
+  <select name="c_dur" id="c_dur_${i}" aria-label="Dureza capa ${i+1}">${opt(DUREZAS,"1F")}</select>
+  <input type="number" step="0.1" name="c_temp" id="c_temp_${i}" aria-label="Temperatura capa ${i+1}" placeholder="°C">
+  <input type="number" step="10" min="0" name="c_dens" id="c_dens_${i}" aria-label="Densidad capa ${i+1}" placeholder="kg/m³">
+  <button type="button" class="x" data-rm aria-label="Quitar capa">×</button></div>`}
+function estRow(i){return `<div class="rowi">
+  <select name="e_test" id="e_test_${i}" aria-label="Test ${i+1}">${opt(["ECT","CT","PST","RB"],"ECT")}</select>
+  <input name="e_res" id="e_res_${i}" aria-label="Resultado ${i+1}" placeholder="ECTP 14">
+  <input type="number" min="0" name="e_prof" id="e_prof_${i}" aria-label="Profundidad falla ${i+1}" placeholder="cm">
+  <input name="e_frac" id="e_frac_${i}" aria-label="Fractura ${i+1}" placeholder="Q1 / SC">
+  <input name="e_not" id="e_not_${i}" aria-label="Notas ${i+1}" placeholder="capa que falla">
+  <button type="button" class="x" data-rm aria-label="Quitar test">×</button></div>`}
+function formHTML(){
+  return `<form class="f" id="ftest" novalidate>
+   <fieldset><legend>Sitio</legend>
+    <div class="frow">
+     <label class="fl">Zona<input id="t_lugar" list="zonasList" placeholder="Nombre de la zona" autocomplete="off" maxlength="60"><datalist id="zonasList">${zonasUsadas().map(z=>`<option value="${esc(z)}">`).join("")}</datalist></label>
+     <label class="fl">Fecha<input type="date" id="t_fecha" value="${HOY}" max="${HOY}"></label>
+     <label class="fl">Cota (m)<input type="number" id="t_cota" min="0" step="10" placeholder="850"></label>
+    </div>
+    <div class="frow">
+     <label class="fl">Lugar exacto<input id="t_sitio" placeholder="Circo bajo, cara SE"></label>
+     <label class="fl">Orientación<select id="t_orient">${opt(ORIENT,"SE")}</select></label>
+     <label class="fl">Inclinación (°)<input type="number" id="t_incl" min="0" max="60"></label>
+     <label class="fl">HS total (cm)<input type="number" id="t_hs" min="0"></label>
+     <label class="fl">T aire (°C)<input type="number" id="t_taire" step="0.1"></label>
+    </div></fieldset>
+   <fieldset class="capas"><legend>Perfil estratigráfico (de la superficie hacia abajo)</legend>
+    <div class="rows-scroll"><div class="rows" id="rowsCapas"><div class="rowh"><span>#</span><span>Espesor cm</span><span>Grano</span><span>Tamaño mm</span><span>Dureza</span><span>T °C</span><span>Dens.</span><span></span></div>${[0,1,2].map(capaRow).join("")}</div></div>
+    <button type="button" class="btn small ghost" id="addCapa" style="align-self:flex-start">Agregar capa</button></fieldset>
+   <fieldset class="estab"><legend>Tests de estabilidad</legend>
+    <div class="rows-scroll"><div class="rows" id="rowsEst"><div class="rowh"><span>Test</span><span>Resultado</span><span>Prof. cm</span><span>Fractura</span><span>Notas</span><span></span></div>${estRow(0)}</div></div>
+    <button type="button" class="btn small ghost" id="addEst" style="align-self:flex-start">Agregar test</button></fieldset>
+   <fieldset><legend>Observaciones rápidas</legend>
+    <div class="checks"><label><input type="checkbox" id="o_av"> Avalanchas recientes</label><label><input type="checkbox" id="o_fis"> Fisuras</label><label><input type="checkbox" id="o_wh"> Whumpfs</label></div>
+    <div class="frow"><label class="fl">Penetración pie (cm)<input type="number" id="o_pie" min="0"></label><label class="fl">Penetración esquí (cm)<input type="number" id="o_esq" min="0"></label></div>
+    <label class="fl">Notas<textarea id="t_notas" rows="3" placeholder="Viento en cresta, nubosidad, lo que valga la pena"></textarea></label></fieldset>
+   <fieldset><legend>Fotos</legend>
+    ${S.assets?`<label class="fl">Perfil, ladera o señales (hasta 6 fotos)<input type="file" id="t_fotos" accept="image/*" multiple></label><div id="fotosPrev" class="fotos"></div>`:`<p class="muted" style="margin:0;font-size:.88rem">Subir fotos no está disponible en esta vista.</p>`}
+   </fieldset>
+   <div id="fmsg" class="msg ${S.formMsg&&S.formMsg.ok?"ok":"err"}" role="status" ${S.formMsg?"":"hidden"}>${S.formMsg?esc(S.formMsg.t):""}</div>
+   <button class="btn accent" type="submit" id="t_submit">Guardar test</button>
+  </form>`;
+}
+function montarForm(){
+  const f=$("#ftest");if(!f)return;
+  const rc=$("#rowsCapas"),re=$("#rowsEst");
+  const renum=()=>rc.querySelectorAll(".rowi .n").forEach((n,i)=>n.textContent=i+1);
+  $("#addCapa").onclick=()=>{rc.insertAdjacentHTML("beforeend",capaRow(rc.querySelectorAll(".rowi").length));renum()};
+  $("#addEst").onclick=()=>re.insertAdjacentHTML("beforeend",estRow(re.querySelectorAll(".rowi").length));
+  f.addEventListener("click",e=>{if(e.target.matches("[data-rm]")){e.target.closest(".rowi").remove();renum()}});
+  f.addEventListener("submit",guardarTest);
+  const fi=$("#t_fotos");
+  if(fi) fi.addEventListener("change",()=>{
+    const pv=$("#fotosPrev");pv.querySelectorAll("img").forEach(i=>{try{URL.revokeObjectURL(i.src)}catch(e){}});pv.textContent="";
+    const fs=[...fi.files];
+    fs.slice(0,6).forEach(f=>{const im=document.createElement("img");im.alt=f.name;im.src=URL.createObjectURL(f);pv.appendChild(im)});
+    if(fs.length>6) avisoForm(`Elegiste ${fs.length} fotos: se van a subir solo las primeras 6.`,false);
+  });
+}
+function avisoForm(t,ok){const m=$("#fmsg");if(m){m.className="msg "+(ok?"ok":"err");m.textContent=t;m.hidden=false}}
+const numOrNull=v=>v===""||v==null||isNaN(+v)?null:+v;
+async function guardarTest(e){
+  e.preventDefault();
+  const v=id=>$("#"+id).value.trim();
+  const q=(r,n)=>r.querySelector(`[name=${n}]`).value;
+  const capas=[...document.querySelectorAll("#rowsCapas .rowi")].map(r=>({espesor:numOrNull(q(r,"c_esp")),grano:q(r,"c_grano"),tamano:numOrNull(q(r,"c_tam")),dureza:q(r,"c_dur"),temp:numOrNull(q(r,"c_temp")),densidad:numOrNull(q(r,"c_dens"))})).filter(c=>c.espesor);
+  const estabilidad=[...document.querySelectorAll("#rowsEst .rowi")].map(r=>({test:q(r,"e_test"),resultado:q(r,"e_res").trim(),prof:numOrNull(q(r,"e_prof")),fractura:q(r,"e_frac").trim(),notas:q(r,"e_not").trim()})).filter(x=>x.resultado);
+  const t={lugar:v("t_lugar"),fecha:v("t_fecha"),sitio:v("t_sitio"),cota:numOrNull(v("t_cota")),orientacion:v("t_orient"),inclinacion:numOrNull(v("t_incl")),
+    hs:numOrNull(v("t_hs")),t_aire:numOrNull(v("t_taire")),capas,estabilidad,
+    obs:{avalanchas:$("#o_av").checked,fisuras:$("#o_fis").checked,whumpfs:$("#o_wh").checked,pen_pie:numOrNull(v("o_pie")),pen_esqui:numOrNull(v("o_esq"))},
+    notas:v("t_notas"),autor:S.myId,creado:new Date().toISOString()};
+  const files=[...(($("#t_fotos")||{}).files||[])].slice(0,6);
+  if(!t.lugar){avisoForm("Falta la zona.",false);return}
+  if(!t.fecha){avisoForm("Falta la fecha del test.",false);return}
+  if(!capas.length&&!estabilidad.length&&!t.notas&&!files.length&&!t.obs.avalanchas&&!t.obs.fisuras&&!t.obs.whumpfs){avisoForm("Cargá al menos una capa, un test de estabilidad o una observación.",false);return}
+  const sum=capas.reduce((a,c)=>a+c.espesor,0);if(!t.hs&&sum)t.hs=sum;
+  const sb=$("#t_submit");sb.disabled=true;
+  if(files.length){
+    if(!S.assets){sb.disabled=false;avisoForm("No se pueden subir fotos en esta vista.",false);return}
+    try{
+      const fotos=[];
+      for(let i=0;i<files.length;i++){sb.textContent=`Subiendo foto ${i+1} de ${files.length}…`;const r=await S.assets.upload(await achicar(files[i]));fotos.push({id:r.id})}
+      t.fotos=fotos;
+    }catch(err){sb.disabled=false;sb.textContent="Guardar test";avisoForm("No se pudo subir una foto. Probá con menos fotos o de a una.",false);return}
+    sb.textContent="Guardando…";
+  }
+  try{await S.db.collection("tests").add(t);S.formMsg={ok:true,t:`Test guardado (${ddmm(t.fecha)}, ${t.lugar}).`};render();S.formMsg=null}
+  catch(err){
+    sb.disabled=false;sb.textContent="Guardar test";
+    if(err&&err.code==="invalid_argument"&&S.canWrite==null){S.canWrite=false;render();return}
+    avisoForm("No se pudo guardar. Revisá los datos y probá de nuevo en unos segundos.",false);
+  }
+}
+
+/* fotos: se achican a 1600 px en JPEG antes de subir (las del celular pesan mucho) */
+async function achicar(f){
+  try{
+    const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height));
+    const c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));
+    return b&&b.size<f.size?b:f;
+  }catch(e){return f}
+}
+function fotosHTML(t){
+  const fs=(t.fotos||[]).filter(f=>f&&f.id);if(!fs.length)return "";
+  return `<div class="fotos">${fs.map(f=>{const u="/_blob/"+encodeURIComponent(String(f.id));return `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto del test" loading="lazy"></a>`}).join("")}</div>`;
+}
+
+/* ---------- Datos */
+function vDatos(){
+  const rs=reportes(),ds=datos().dias;
+  let imp;
+  if(S.demo) imp=`<p class="muted">Salí de la vista de ejemplo para importar datos reales.</p>`;
+  else if(!S.db) imp=`<p class="muted">${S.dbReady?"La base no está disponible en esta vista.":"Conectando con la base…"}</p>`;
+  else if(!S.canEdit) imp=`<p class="muted">Solo quien administra la página (Editor o dueña) puede importar datos.</p>`;
+  else imp=`<label class="fl">Archivo amedas_web.json<input type="file" id="fImp" accept=".json,application/json"></label>
+    <button class="btn" id="bImp" style="align-self:flex-start" ${S.importando?"disabled":""}>${S.importando?"Importando…":"Importar"}</button>
+    ${S.impMsg?`<div class="msg ${S.impMsg.ok?"ok":"err"}">${esc(S.impMsg.t)}</div>`:""}`;
+  return `<section class="panel"><div class="grid g2" style="align-items:start">
+    <div class="card min0"><h2 style="margin-bottom:10px">De dónde salen los datos</h2>
+      <ol class="steps">
+        <li><code>kutchan_amedas.py</code> baja las mediciones horarias de la estación AMeDAS de Kutchan (servicio meteorológico de Japón): temperatura, humedad, viento, presión, precipitación y altura de nieve. Las guarda en <code>nieve.db</code>.</li>
+        <li>El servicio publica solo unos 9 días, así que hay que correrlo al menos una vez por día para no perder datos.</li>
+        <li>Cada corrida genera <code>amedas_web.json</code> con todos los datos de la base. Al subirlo, la página suma los nuevos sin duplicar.</li>
+        <li>La AMeDAS no dice si la precipitación es nieve o lluvia: se toma como nieve si hace 1 °C o menos, o si subió la altura de nieve.</li>
+      </ol>
+      <h3 style="margin:16px 0 6px">Quién puede hacer qué</h3>
+      <p class="prose muted" style="font-size:.9rem;margin:0">Cualquiera con el link y una cuenta de claude.ai ve todo. Las personas compartidas como <b>Colaborador</b> cargan tests de campo. Solo <b>Editor</b> o la dueña importan datos.</p>
+    </div>
+    <div class="card min0" style="display:flex;flex-direction:column;gap:12px"><h2>Importar datos</h2>${imp}
+      <table class="t"><tbody>
+        <tr><td>Reportes guardados</td><td class="num">${rs.length}</td></tr>
+        <tr><td>Días</td><td class="num">${ds.length}</td></tr>
+        <tr><td>Desde</td><td class="num">${rs.length?fechaHora(rs[0].ms):"–"}</td></tr>
+        <tr><td>Hasta</td><td class="num">${rs.length?fechaHora(rs[rs.length-1].ms):"–"}</td></tr>
+      </tbody></table>
+    </div></div></section>`;
+}
+async function importar(){
+  const file=$("#fImp")?.files?.[0];
+  if(!file){S.impMsg={ok:false,t:"Elegí el archivo amedas_web.json."};render();return}
+  let j;try{j=JSON.parse(await file.text())}catch(e){S.impMsg={ok:false,t:"El archivo no es un JSON válido."};render();return}
+  const dias=Array.isArray(j&&j.dias)?j.dias.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.fecha||"")&&Array.isArray(d.reportes)):[];
+  if(!dias.length){S.impMsg={ok:false,t:"No encontré días con reportes. ¿Es el amedas_web.json que genera kutchan_amedas.py?"};render();return}
+  if(j.estacion&&j.estacion!==ESTACION.id){S.impMsg={ok:false,t:`El archivo es de la estación ${j.estacion}, no de ${ESTACION.corto}.`};render();return}
+  S.importando=true;S.impMsg=null;render();
+  const prev=Object.fromEntries(S.dias.map(d=>[d.fecha,d]));
+  const campos=["t","temp","dewp","rh","dir","wind","gust","pres","wx","snow","rain","pp","hs","raw"];
+  let n=0,nuevos=0;
+  try{
+    for(const d of dias){
+      const porT=new Map((prev[d.fecha]?.reportes||[]).map(r=>[r.t,r]));
+      const antes=porT.size;
+      for(const r of d.reportes){if(!r||!r.t)continue;const c={};campos.forEach(k=>c[k]=r[k]??null);c.snow=nieva(c.wx)?1:0;porT.set(r.t,c)}
+      const reps=[...porT.values()].sort((a,b)=>a.t<b.t?-1:1);
+      const cambio=!prev[d.fecha]||reps.length!==antes||JSON.stringify(reps)!==JSON.stringify(prev[d.fecha].reportes);
+      if(!cambio)continue;
+      await S.db.doc("metar/"+ESTACION.id.toLowerCase()+"_"+d.fecha).set({estacion:ESTACION.id,fecha:d.fecha,reportes:reps,actualizado:j.generado||new Date().toISOString()});
+      n++;nuevos+=reps.length-antes;
+    }
+    S.impMsg={ok:true,t:n?`Listo: ${nuevos} reportes nuevos en ${n} días.`:"No había reportes nuevos."};
+  }catch(err){S.impMsg={ok:false,t:err&&err.code==="quota_exceeded"?"La base llegó a su límite de tamaño.":err&&err.code==="invalid_argument"?"No tenés permiso para importar datos.":`Se cortó la importación después de ${n} días. Probá de nuevo.`}}
+  S.importando=false;render();
+}
+
+/* ====================================================== eventos */
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,a");if(!t)return;
+  if(t.dataset.tab){setTab(t.dataset.tab)}
+  else if(t.dataset.tabLink){e.preventDefault();setTab(t.dataset.tabLink)}
+  else if(t.dataset.rango!=null){S.rango=+t.dataset.rango;render()}
+  else if(t.dataset.act==="demo-on"){S.demo=true;S.rangoReal=S.rango;S.rango=0;S.editRes=false;render()}
+  else if(t.dataset.act==="res-edit"){S.editRes=true;render()}
+  else if(t.dataset.act==="res-cancel"){S.editRes=false;render()}
+  else if(t.dataset.act==="res-save"){guardarResumen(t)}
+  else if(t.dataset.act==="res-auto"){
+    if(t.dataset.confirm!=="1"){t.dataset.confirm="1";t.textContent="¿Borrar la edición?";t.classList.add("accent");return}
+    try{await S.db.doc("resumen/actual").delete()}catch(err){t.textContent="No se pudo";t.disabled=true}
+  }
+  else if(t.dataset.irZona!=null){S.zonaSel=t.dataset.irZona;setTab("perfiles")}
+  else if(t.dataset.act==="demo-off"){S.demo=false;S.rango=S.rangoReal??7;render()}
+  else if(t.dataset.zona){const z=t.dataset.zona;S.idxZona[z]=Math.max(0,(S.idxZona[z]||0)+(+t.dataset.paso));render()}
+  else if(t.dataset.ver){S.abiertos.has(t.dataset.ver)?S.abiertos.delete(t.dataset.ver):S.abiertos.add(t.dataset.ver);refrescar()}
+  else if(t.dataset.del){
+    if(t.dataset.confirm!=="1"){t.dataset.confirm="1";t.textContent="¿Confirmás?";t.classList.add("accent");return}
+    const tt=S.tests.find(x=>x.id===t.dataset.del);
+    try{await S.db.doc("tests/"+t.dataset.del).delete();
+      if(S.assets&&tt&&tt.fotos) for(const f of tt.fotos){try{await S.assets.delete(f.id)}catch(e){}}
+    }catch(err){t.textContent="No se pudo borrar";t.disabled=true}
+  }
+  else if(t.id==="bImp"){importar()}
+});
+
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="selZona"){S.zonaSel=e.target.value;render()}});
+
+/* ====================================================== arranque */
+(function(){const h=(location.hash||"").slice(1);if(["resumen","parte","perfiles","tests","datos"].includes(h))S.tab=h})();
+render();
+(async function conectar(){
+  try{
+    if(!window.claude||!claude.use){S.dbReady=true;render();return}
+    const [db,user,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);
+    S.assets=assets;
+    S.dbReady=true;S.db=db;S.user=user;
+    if(user){
+      try{S.myId=await user.id()}catch(e){}
+      try{S.canEdit=!!(await user.canEdit())}catch(e){}
+      try{const c=await user.can("data.write");S.canWrite=c==null?null:!!c}catch(e){}
+    }
+    if(!db){render();return}
+    db.collection("resumen").onSnapshot(s=>{const d=s.docs.find(d=>d.id==="actual");S.res=d?d.data():null;refrescar()},err=>{});
+    db.collection("metar").onSnapshot(s=>{S.dias=s.docs.map(d=>d.data()).filter(d=>d.estacion===ESTACION.id);if(!S.importando)refrescar()},err=>{});
+    db.collection("tests").onSnapshot(async s=>{
+      S.tests=s.docs.map(d=>({id:d.id,...d.data()}));
+      const ids=[...new Set(S.tests.map(t=>t.autor).filter(Boolean))].filter(id=>!(id in S.names));
+      if(user&&ids.length){try{const ps=await user.profiles(ids);ids.forEach(id=>S.names[id]=(ps[id]&&ps[id].name)||"Alguien")}catch(e){}}
+      refrescar();
+    },err=>{});
+    render();
+  }catch(e){S.dbReady=true;render()}
+})();
+</script>
+
+</body></html>
