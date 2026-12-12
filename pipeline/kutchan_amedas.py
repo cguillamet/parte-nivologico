@@ -184,6 +184,11 @@ def run(dias=9):
     print(f"  {len(regs)} horas bajadas · {len(filas)} en nieve.db · {len(out['dias'])} días en {SALIDA.name}")
     if ult:
         print(f"  último: {ult['raw']}")
+    try:                                   # si hay pipeline/.env, sube a Supabase
+        import subir_supabase
+        subir_supabase.subir(SALIDA)
+    except SystemExit as e:
+        print(f"  AVISO: no se pudo subir a Supabase ({e})")
     return out
 
 

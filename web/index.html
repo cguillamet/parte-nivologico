@@ -142,6 +142,8 @@ footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padd
 ul.tips{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;max-width:70ch}
 .fres{display:flex;flex-direction:column;gap:14px}
 .res-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cuenta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem}.cuenta:empty{display:none}
+.login{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.login input{flex:1;min-width:180px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
 .fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;background:var(--sunk)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -155,6 +157,7 @@ ul.tips{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;m
         <div class="sub muted" id="sub">Esquí de travesía · Estación Kutchan (AMeDAS 16217, 176 m)</div>
       </div>
     </div>
+    <div class="cuenta" id="cuenta"></div>
     <nav class="tabs" role="tablist" id="tabs">
       <button role="tab" data-tab="resumen" aria-selected="true">Resumen</button>
       <button role="tab" data-tab="parte" aria-selected="false">Pronóstico</button>
@@ -174,6 +177,10 @@ ul.tips{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;m
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<!-- Fuera de Claude (GitHub Pages) los datos se guardan en Supabase: ver supabase-backend.js -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase-backend.js"></script>
 <script>
 "use strict";
 /* ====================================================== constantes */
@@ -193,7 +200,7 @@ const DIR16=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O",
 const H=3600e3;
 
 /* ====================================================== estado */
-const S={tab:"resumen",res:null,assets:null,editRes:false,dias:[],tests:[],demo:false,db:null,user:null,myId:null,canWrite:null,canEdit:false,dbReady:false,
+const S={tab:"resumen",res:null,assets:null,editRes:false,dias:[],tests:[],demo:false,db:null,user:null,myId:null,canWrite:null,canEdit:false,dbReady:false,backend:null,loginMsg:null,
   rango:7,abiertos:new Set(),idxZona:{},names:{},formMsg:null,impMsg:null,importando:false};
 let charts=[];
 
@@ -299,6 +306,7 @@ function render(){
   $("#main").innerHTML=(S.demo?`<div class="banner"><span><b>Temporada simulada.</b> Un año de datos inventados para ver cómo se vería la página; no son mediciones reales y no se guardan.</span><button class="btn small ghost" data-act="demo-off">Volver a los datos reales</button></div>`:"")+f();
   if(S.tab==="parte") dibujarCharts(rs);
   if(S.tab==="tests") montarForm();
+  renderCuenta();
 }
 function refrescar(){
   if(S.tab==="resumen"&&S.editRes) return;
@@ -690,6 +698,8 @@ function vTests(){
   let form;
   if(S.demo) form=`<p class="muted">Salí de la vista de ejemplo para cargar un test real.</p>`;
   else if(!S.db) form=`<p class="muted">${S.dbReady?"La carga de tests no está disponible en esta vista. Abrí la página desde claude.ai con tu cuenta.":"Conectando con la base…"}</p>`;
+  else if(S.backend==="supabase"&&!S.myId) form=`<p class="muted" style="margin:0 0 10px">Para cargar tests entrá con tu mail. Te llega un link para ingresar, sin contraseña.</p>${loginHTML()}`;
+  else if(S.backend==="supabase"&&S.canWrite===false) form=`<div class="msg err">Entraste como ${esc(S.user.email||"")}, pero tu mail todavía no está autorizado para cargar datos. Pedile a quien administra el parte que te sume.</div>`;
   else if(S.canWrite===false) form=`<div class="msg err">Tu acceso es de solo lectura. Para cargar tests, pedile a quien administra la página que te comparta con permiso de Colaborador.</div>`;
   else form=formHTML();
   return `<section class="panel"><div class="grid g2" style="align-items:start">
@@ -807,7 +817,27 @@ async function achicar(f){
 }
 function fotosHTML(t){
   const fs=(t.fotos||[]).filter(f=>f&&f.id);if(!fs.length)return "";
-  return `<div class="fotos">${fs.map(f=>{const u="/_blob/"+encodeURIComponent(String(f.id));return `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto del test" loading="lazy"></a>`}).join("")}</div>`;
+  return `<div class="fotos">${fs.map(f=>{const u=S.assets&&S.assets.url?S.assets.url(String(f.id)):"/_blob/"+encodeURIComponent(String(f.id));return `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Foto del test" loading="lazy"></a>`}).join("")}</div>`;
+}
+
+/* ---------- Cuenta (solo fuera de Claude, con Supabase) */
+function loginHTML(){
+  return `<div class="login"><input type="email" id="loginMail" placeholder="tu@mail.com" autocomplete="email"><button class="btn small" data-act="login">Enviar link</button></div>
+    ${S.loginMsg?`<div class="msg ${S.loginMsg.ok?"ok":"err"}" style="margin-top:8px">${esc(S.loginMsg.t)}</div>`:""}`;
+}
+function renderCuenta(){
+  const c=$("#cuenta");if(!c)return;
+  if(S.backend!=="supabase"){c.textContent="";return}
+  c.innerHTML=S.myId
+    ?`<span class="muted">${esc(S.user.email||"")}${S.canWrite?"":" · solo lectura"}</span><button class="btn small ghost" data-act="logout">Salir</button>`
+    :`<button class="btn small ghost" data-act="ir-login">Entrar</button>`;
+}
+async function enviarLogin(){
+  const m=($("#loginMail")||{}).value?.trim();
+  if(!m||!/^\S+@\S+\.\S+$/.test(m)){S.loginMsg={ok:false,t:"Escribí un mail válido."};render();return}
+  try{await window.parteBackend.entrar(m);S.loginMsg={ok:true,t:`Listo: te mandamos un link a ${m}. Abrilo en este mismo navegador.`}}
+  catch(e){S.loginMsg={ok:false,t:"No se pudo enviar el link. Probá de nuevo en un rato."}}
+  render();
 }
 
 /* ---------- Datos */
@@ -829,7 +859,7 @@ function vDatos(){
         <li>La AMeDAS no dice si la precipitación es nieve o lluvia: se toma como nieve si hace 1 °C o menos, o si subió la altura de nieve.</li>
       </ol>
       <h3 style="margin:16px 0 6px">Quién puede hacer qué</h3>
-      <p class="prose muted" style="font-size:.9rem;margin:0">Cualquiera con el link y una cuenta de claude.ai ve todo. Las personas compartidas como <b>Colaborador</b> cargan tests de campo. Solo <b>Editor</b> o la dueña importan datos.</p>
+      <p class="prose muted" style="font-size:.9rem;margin:0">${S.backend==="supabase"?"Cualquiera con el link ve todo, sin cuenta. Las personas autorizadas entran con su mail: como <b>colaborador</b> cargan tests de campo y editan el resumen; como <b>editor</b> además importan datos y borran lo de cualquiera. Los datos de la estación se suben solos desde los scripts.":"Cualquiera con el link y una cuenta de claude.ai ve todo. Las personas compartidas como <b>Colaborador</b> cargan tests de campo. Solo <b>Editor</b> o la dueña importan datos."}</p>
     </div>
     <div class="card min0" style="display:flex;flex-direction:column;gap:12px"><h2>Importar datos</h2>${imp}
       <table class="t"><tbody>
@@ -874,6 +904,9 @@ document.addEventListener("click",async e=>{
   else if(t.dataset.tabLink){e.preventDefault();setTab(t.dataset.tabLink)}
   else if(t.dataset.rango!=null){S.rango=+t.dataset.rango;render()}
   else if(t.dataset.act==="demo-on"){S.demo=true;S.rangoReal=S.rango;S.rango=0;S.editRes=false;render()}
+  else if(t.dataset.act==="login"){enviarLogin()}
+  else if(t.dataset.act==="logout"){window.parteBackend.salir()}
+  else if(t.dataset.act==="ir-login"){setTab("tests");setTimeout(()=>{const i=$("#loginMail");if(i)i.focus()},50)}
   else if(t.dataset.act==="res-edit"){S.editRes=true;render()}
   else if(t.dataset.act==="res-cancel"){S.editRes=false;render()}
   else if(t.dataset.act==="res-save"){guardarResumen(t)}
@@ -902,8 +935,10 @@ document.addEventListener("change",e=>{if(e.target&&e.target.id==="selZona"){S.z
 render();
 (async function conectar(){
   try{
-    if(!window.claude||!claude.use){S.dbReady=true;render();return}
-    const [db,user,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);
+    let db,user,assets;
+    if(window.claude&&claude.use){[db,user,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);S.backend="claude"}
+    else if(window.parteBackend){({db,user,assets}=await window.parteBackend.conectar());S.backend="supabase"}
+    else{S.dbReady=true;render();return}
     S.assets=assets;
     S.dbReady=true;S.db=db;S.user=user;
     if(user){
