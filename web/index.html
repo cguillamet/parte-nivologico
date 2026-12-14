@@ -76,8 +76,6 @@ section.panel{display:flex;flex-direction:column;gap:18px}
 .chart-stack{gap:6px}
 .stack-row{display:flex;flex-direction:column;gap:4px}
 .stack-row+.stack-row{border-top:1px solid var(--line);padding-top:8px}
-.stack-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
-.stack-head h3{font-size:.95rem;margin:0}
 .chart-box.sm{height:clamp(150px,20vw,200px)}
 .chart-box.sm.last{height:clamp(185px,24vw,240px)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--ch-text)}
@@ -528,16 +526,12 @@ function vParteMet(){
     ${window.Chart?`
     <div class="chart-panel chart-stack">
       <div class="stack-row">
-        <div class="stack-head"><h3>Equivalente en agua de la nieve (SWE)</h3>
-          <div class="legend"><span><i class="box" style="background:var(--ch-pp)"></i>SWE del día (mm)</span><span><i style="background:var(--ch-snow)"></i>SWE acumulado en el rango (mm)</span></div></div>
-        <div class="chart-box sm"><canvas id="cN" aria-label="Equivalente en agua de la nieve (SWE) diario y acumulado"></canvas></div>
+        <div class="chart-box sm"><canvas id="cN" aria-label="Equivalente en agua de la nieve (SWE) acumulado"></canvas></div>
       </div>
       <div class="stack-row">
-        <div class="stack-head"><h3>Temperatura</h3>
-          <div class="legend"><span><i style="background:var(--ch-temp)"></i>Temperatura</span><span><i style="background:var(--ch-ma)"></i>Media móvil (24 med.)</span><span><i style="background:var(--ch-zero)"></i>0 °C</span><span><i class="box" style="background:var(--ch-warm);opacity:.5"></i>sobre 5</span><span><i class="box" style="background:var(--ch-thaw);opacity:.5"></i>0 a 5</span><span><i class="box" style="background:var(--ch-mid);opacity:.45"></i>0 a −5</span><span><i class="box" style="background:var(--ch-cold);opacity:.5"></i>−5 a −20</span></div></div>
         <div class="chart-box sm last"><canvas id="cT" aria-label="Temperatura en ${ESTACION.corto} con media móvil de 24 mediciones"></canvas></div>
       </div>
-      <div class="note" id="nNota">Los dos gráficos comparten el eje de fechas. El SWE (Snow Water Equivalent) es el agua que aporta la nieve que cae. Se estima con la precipitación medida en las horas en que nieva: cuenta entera si es nieve, la mitad si es lluvia y nieve mezcladas, y nada si es lluvia. El acumulado suma el SWE de cada día dentro del rango elegido.</div>
+      <div class="note" id="nNota">Arriba, el SWE acumulado; abajo, la temperatura y su media móvil (24 mediciones). Comparten el eje de fechas; pasá el cursor sobre las líneas para ver los valores. El SWE (Snow Water Equivalent) es el agua que aporta la nieve que cae. Se estima con la precipitación medida en las horas en que nieva: cuenta entera si es nieve, la mitad si es lluvia y nieve mezcladas, y nada si es lluvia. El acumulado suma el SWE de cada día dentro del rango elegido.</div>
     </div>`:`<div class="msg err">No se pudo cargar la librería de gráficos. Recargá la página.</div>`}
   </section>`;
 }
@@ -578,7 +572,8 @@ function dibujarCharts(rsAll){
       {label:"Media móvil (24 med.)",data:rs.map((r,i)=>({x:r.ms,y:ma[i]})),borderColor:C("--ch-ma"),borderWidth:1.5,pointRadius:0,spanGaps:false},
     ]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},parsing:false,
-      plugins:{legend:legendOff,tooltip},
+      plugins:{legend:legendOff,tooltip:Object.assign({},tooltip,{callbacks:Object.assign({},tooltip.callbacks,{
+        label:it=>it.parsed.y==null?null:`${it.dataset.label}: ${fmt(it.parsed.y,1)} °C`})})},
       scales:{x:xScale,y:{min:ymin,max:ymax,afterFit:anchoY,grid:{color:GRID,lineWidth:.8},border:{color:GRID},ticks:{color:TXT,stepSize:10},title:{display:true,text:"Temp (°C)",color:TXT}}}}}));
 
   /* SWE (equivalente en agua de la nieve): SWE del día (barras) y SWE acumulado en el rango (línea), en mm de agua.
@@ -599,10 +594,10 @@ function dibujarCharts(rsAll){
     porDia.set(k,d);
   }
   const diasR=[...porDia.entries()].map(([k,d])=>Object.assign({ms:Date.parse(k+"T12:00:00"+TZOFF)},d)).filter(d=>d.ms>=ini-12*H&&d.ms<=fin+12*H).sort((a,b)=>a.ms-b.ms);
-  let accSwe=0;const ppSer=[],acSer=[];
-  for(const d of diasR){accSwe+=d.swe;ppSer.push({x:d.ms,y:d.hayPP?+d.swe.toFixed(1):null});acSer.push({x:d.ms,y:d.hayPP?+accSwe.toFixed(1):null})}
+  let accSwe=0;const acSer=[];
+  for(const d of diasR){accSwe+=d.swe;acSer.push({x:d.ms,y:d.hayPP?+accSwe.toFixed(1):null})}
   const hayPP=diasR.some(d=>d.hayPP);
-  const maxN=Math.max(0,...ppSer.map(p=>p.y??0),...acSer.map(p=>p.y??0)),yMaxN=(p=>Math.max(p,Math.ceil(maxN*1.08/p)*p))(maxN>200?50:maxN>50?20:maxN>10?5:1);
+  const maxN=Math.max(0,...acSer.map(p=>p.y??0)),yMaxN=(p=>Math.max(p,Math.ceil(maxN*1.08/p)*p))(maxN>200?50:maxN>50?20:maxN>10?5:1);
   if(!hayPP&&$("#nNota")) $("#nNota").textContent="Los datos cargados (METAR de SAWH) no traen milímetros de precipitación, así que no se puede estimar el SWE y este gráfico queda vacío hasta que carguemos datos de una estación que los mida, como Kutchan.";
   const snowCol=C("--ch-snow"),blsnCol=C("--ch-blsn");
   const tramos={id:"tramos",beforeDatasetsDraw(ch){const x=ch.scales.x,a=ch.chartArea,ctx=ch.ctx;ctx.save();
@@ -611,14 +606,13 @@ function dibujarCharts(rsAll){
       if(it){ctx.globalAlpha=[0,.16,.28,.42][it];ctx.fillStyle=snowCol;ctx.fillRect(x0,a.top,w,a.bottom-a.top)}
       if(ventisca(r.wx)){ctx.globalAlpha=.35;ctx.fillStyle=blsnCol;ctx.fillRect(x0,a.bottom-10,w,10)}});
     ctx.restore()}};
-  charts.push(new Chart($("#cN"),{type:"bar",plugins:[panelBg],
+  charts.push(new Chart($("#cN"),{type:"line",plugins:[panelBg],
     data:{datasets:[
-      {type:"bar",label:"SWE del día",data:ppSer,backgroundColor:C("--ch-pp"),borderWidth:0,barPercentage:.85,categoryPercentage:1,yAxisID:"y",order:2},
-      {type:"line",label:"SWE acumulado",data:acSer,borderColor:snowCol,backgroundColor:snowCol,borderWidth:2,pointRadius:diasR.length>45?0:2.5,tension:0,yAxisID:"y",order:1},
+      {label:"SWE acumulado",data:acSer,borderColor:snowCol,backgroundColor:snowCol,borderWidth:2,pointRadius:diasR.length>45?0:2.5,tension:0},
     ]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},parsing:false,
       plugins:{legend:legendOff,tooltip:Object.assign({},tooltip,{callbacks:{title:it=>fLocal(it[0].parsed.x,{weekday:"short",day:"2-digit",month:"2-digit"}),
-        label:it=>it.parsed.y==null?null:it.datasetIndex===0?`SWE del día: ${fmt(it.parsed.y,1)} mm`:`SWE acumulado: ${fmt(it.parsed.y,1)} mm`}})},
+        label:it=>it.parsed.y==null?null:`SWE acumulado: ${fmt(it.parsed.y,1)} mm`}})},
       scales:{x:xSinEtiquetas,
         y:{beginAtZero:true,min:0,max:yMaxN,afterFit:anchoY,grid:{color:GRID,lineWidth:.8},border:{color:GRID},ticks:{color:TXT},title:{display:true,text:"SWE (mm)",color:TXT}}}}}));
 }
