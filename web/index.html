@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Parte Nivológico Niseko</title>
-<meta name="claude:search" content="Parte nivológico para esquí de travesía con datos horarios de una estación meteorológica de valle, perfiles de nieve y tests de estabilidad cargados por el equipo. Muestra el último reporte, series de temperatura, precipitación y nieve acumulada, y un resumen de problemas de avalanchas probables. Parecido a un boletín de nieve o libreta de campo de montaña.">
+<meta name="claude:search" content="Parte nivológico para esquí de travesía con datos horarios de una estación meteorológica de valle, perfiles de nieve y tests de estabilidad cargados por el equipo. Muestra el último reporte, series de temperatura y de equivalente en agua de la nieve (SWE), y un resumen de problemas de avalanchas probables. Parecido a un boletín de nieve o libreta de campo de montaña.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -73,6 +73,13 @@ section.panel{display:flex;flex-direction:column;gap:18px}
 .chart-panel h3{color:#14284A}
 .chart-panel .note{font-size:.82rem;color:var(--ch-text);opacity:.85}
 .chart-box{position:relative;height:clamp(260px,42vw,420px)}
+.chart-stack{gap:6px}
+.stack-row{display:flex;flex-direction:column;gap:4px}
+.stack-row+.stack-row{border-top:1px solid var(--line);padding-top:8px}
+.stack-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.stack-head h3{font-size:.95rem;margin:0}
+.chart-box.sm{height:clamp(150px,20vw,200px)}
+.chart-box.sm.last{height:clamp(185px,24vw,240px)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--ch-text)}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
 .legend i.box{height:10px;width:12px;border-radius:2px}
@@ -519,16 +526,18 @@ function vParteMet(){
       ${S.demo?"":`<button class="btn small ghost" data-act="demo-on">Ver temporada simulada</button>`}
       <div class="seg" role="group" aria-label="Rango">${[[3,"3 días"],[7,"7 días"],[30,"30 días"],[90,"90 días"],[0,"Todo"]].map(([r,l])=>`<button data-rango="${r}" aria-pressed="${S.rango===r}">${l}</button>`).join("")}</div></div>
     ${window.Chart?`
-    <div class="chart-panel">
-      <h3>Temperatura</h3>
-      <div class="legend"><span><i style="background:var(--ch-temp)"></i>Temperatura</span><span><i style="background:var(--ch-ma)"></i>Temperatura media móvil (24 med.)</span><span><i style="background:var(--ch-zero)"></i>0 °C</span><span><i class="box" style="background:var(--ch-warm);opacity:.5"></i>sobre 5</span><span><i class="box" style="background:var(--ch-thaw);opacity:.5"></i>0 a 5</span><span><i class="box" style="background:var(--ch-mid);opacity:.45"></i>0 a −5</span><span><i class="box" style="background:var(--ch-cold);opacity:.5"></i>−5 a −20</span></div>
-      <div class="chart-box"><canvas id="cT" aria-label="Temperatura en ${ESTACION.corto} con media móvil de 24 mediciones"></canvas></div>
-    </div>
-    <div class="chart-panel">
-      <h3>Precipitación y nieve acumulada</h3>
-      <div class="legend"><span><i class="box" style="background:var(--ch-pp)"></i>precipitación del día (cm de agua)</span><span><i style="background:var(--ch-snow)"></i>nieve nueva acumulada en el rango (cm)</span></div>
-      <div class="chart-box"><canvas id="cN" aria-label="Precipitación diaria y nieve acumulada"></canvas></div>
-      <div class="note" id="nNota">La nieve acumulada suma la nieve nueva de cada día (lo que sube la altura de nieve medida) dentro del rango elegido.</div>
+    <div class="chart-panel chart-stack">
+      <div class="stack-row">
+        <div class="stack-head"><h3>Equivalente en agua de la nieve (SWE)</h3>
+          <div class="legend"><span><i class="box" style="background:var(--ch-pp)"></i>SWE del día (mm)</span><span><i style="background:var(--ch-snow)"></i>SWE acumulado en el rango (mm)</span></div></div>
+        <div class="chart-box sm"><canvas id="cN" aria-label="Equivalente en agua de la nieve (SWE) diario y acumulado"></canvas></div>
+      </div>
+      <div class="stack-row">
+        <div class="stack-head"><h3>Temperatura</h3>
+          <div class="legend"><span><i style="background:var(--ch-temp)"></i>Temperatura</span><span><i style="background:var(--ch-ma)"></i>Media móvil (24 med.)</span><span><i style="background:var(--ch-zero)"></i>0 °C</span><span><i class="box" style="background:var(--ch-warm);opacity:.5"></i>sobre 5</span><span><i class="box" style="background:var(--ch-thaw);opacity:.5"></i>0 a 5</span><span><i class="box" style="background:var(--ch-mid);opacity:.45"></i>0 a −5</span><span><i class="box" style="background:var(--ch-cold);opacity:.5"></i>−5 a −20</span></div></div>
+        <div class="chart-box sm last"><canvas id="cT" aria-label="Temperatura en ${ESTACION.corto} con media móvil de 24 mediciones"></canvas></div>
+      </div>
+      <div class="note" id="nNota">Los dos gráficos comparten el eje de fechas. El SWE (Snow Water Equivalent) es el agua que aporta la nieve que cae. Se estima con la precipitación medida en las horas en que nieva: cuenta entera si es nieve, la mitad si es lluvia y nieve mezcladas, y nada si es lluvia. El acumulado suma el SWE de cada día dentro del rango elegido.</div>
     </div>`:`<div class="msg err">No se pudo cargar la librería de gráficos. Recargá la página.</div>`}
   </section>`;
 }
@@ -546,8 +555,12 @@ function dibujarCharts(rsAll){
   const spanDias=(fin-ini)/(24*H);
   const xScale={type:"linear",min:ini,max:fin,grid:{color:GRID,lineWidth:.8},border:{color:GRID},
     title:{display:true,text:"Fecha",color:TXT},
-    ticks:{color:TXT,maxRotation:0,autoSkipPadding:18,stepSize:spanDias<=4?6*H:spanDias<=10?24*H:spanDias<=40?3*24*H:spanDias<=120?7*24*H:30*24*H,
+    ticks:{color:TXT,maxRotation:0,autoSkipPadding:18,align:"inner",stepSize:spanDias<=4?6*H:spanDias<=10?24*H:spanDias<=40?3*24*H:spanDias<=120?7*24*H:30*24*H,
       callback:v=>spanDias<=4?fLocal(v,{day:"2-digit",month:"2-digit",hour:"2-digit"})+" h":fLocal(v,{day:"2-digit",month:"2-digit"})}};
+  /* los gráficos van apilados y comparten el eje de fechas: mismo rango, mismas líneas verticales,
+     el eje Y con ancho fijo para que las áreas de dibujo queden alineadas y solo el de abajo lleva las fechas */
+  const xSinEtiquetas=Object.assign({},xScale,{offset:false,grid:Object.assign({},xScale.grid,{offset:false}),title:{display:false},ticks:Object.assign({},xScale.ticks,{display:false})});
+  const anchoY=s=>{s.width=58};
   const panelBg={id:"panelBg",beforeDraw(ch){const a=ch.chartArea;ch.ctx.save();ch.ctx.fillStyle=PANEL;ch.ctx.fillRect(a.left,a.top,a.right-a.left,a.bottom-a.top);ch.ctx.restore()}};
   const bandas={id:"bandas",beforeDatasetsDraw(ch){const y=ch.scales.y,a=ch.chartArea,ctx=ch.ctx;
     const band=(y0,y1,col,al)=>{const p0=y.getPixelForValue(Math.max(y0,y.min)),p1=y.getPixelForValue(Math.min(y1,y.max));ctx.globalAlpha=al;ctx.fillStyle=col;ctx.fillRect(a.left,p1,a.right-a.left,p0-p1)};
@@ -566,26 +579,31 @@ function dibujarCharts(rsAll){
     ]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},parsing:false,
       plugins:{legend:legendOff,tooltip},
-      scales:{x:xScale,y:{min:ymin,max:ymax,grid:{color:GRID,lineWidth:.8},border:{color:GRID},ticks:{color:TXT,stepSize:10},title:{display:true,text:"Temp (°C)",color:TXT}}}}}));
+      scales:{x:xScale,y:{min:ymin,max:ymax,afterFit:anchoY,grid:{color:GRID,lineWidth:.8},border:{color:GRID},ticks:{color:TXT,stepSize:10},title:{display:true,text:"Temp (°C)",color:TXT}}}}}));
 
-  /* precipitación diaria (barras, eje izq.) y nieve nueva acumulada (línea, eje der.)
-     nieve nueva = suma de las subidas de la altura de nieve (hs), como calcula el JMA el 降雪量 */
+  /* SWE (equivalente en agua de la nieve): SWE del día (barras) y SWE acumulado en el rango (línea), en mm de agua.
+     Se estima con la precipitación horaria (pp, mm) según la fracción sólida de esa hora:
+     nieve = 1, lluvia y nieve mezcladas = 0,5, lluvia = 0. Sin código de tiempo, nieve si hace 1 °C o menos. */
+  const fraccionSolida=r=>{
+    const bs=tokens(r.wx).map(t=>t.replace(/^[-+]/,"")).filter(b=>!/^(BL|DR|VC)/.test(b));
+    const sn=bs.some(b=>/SN|SG|GS/.test(b)),ra=bs.some(b=>/RA|DZ/.test(b));
+    if(sn) return ra?.5:1;
+    if(ra) return 0;
+    return r.temp!=null&&!isNaN(r.temp)&&+r.temp<=1?1:0;
+  };
   const diaDe=ms=>new Date(ms).toLocaleDateString("en-CA",{timeZone:TZ});
-  const porDia=new Map();let prevHs=null;
+  const porDia=new Map();
   for(const r of rsAll){
-    const k=diaDe(r.ms),d=porDia.get(k)||{pp:0,hayPP:false,nueva:0,hayHs:false};
-    if(r.pp!=null&&r.pp!==""&&!isNaN(r.pp)){d.pp+=+r.pp;d.hayPP=true}
-    if(r.hs!=null&&r.hs!==""&&!isNaN(r.hs)){if(prevHs!=null&&+r.hs>prevHs)d.nueva+=r.hs-prevHs;prevHs=+r.hs;d.hayHs=true}
+    const k=diaDe(r.ms),d=porDia.get(k)||{swe:0,hayPP:false};
+    if(r.pp!=null&&r.pp!==""&&!isNaN(r.pp)){d.swe+=(+r.pp)*fraccionSolida(r);d.hayPP=true}
     porDia.set(k,d);
   }
   const diasR=[...porDia.entries()].map(([k,d])=>Object.assign({ms:Date.parse(k+"T12:00:00"+TZOFF)},d)).filter(d=>d.ms>=ini-12*H&&d.ms<=fin+12*H).sort((a,b)=>a.ms-b.ms);
-  let accN=0;const ppSer=[],acSer=[];
-  for(const d of diasR){accN+=d.nueva;ppSer.push({x:d.ms,y:d.hayPP?+(d.pp/10).toFixed(2):null});acSer.push({x:d.ms,y:d.hayHs?+accN.toFixed(1):null})}
-  const hayPP=diasR.some(d=>d.hayPP),hayHs=diasR.some(d=>d.hayHs);
-  const maxN=Math.max(0,...ppSer.map(p=>p.y??0),...acSer.map(p=>p.y??0)),yMaxN=Math.ceil(maxN)+2;
-  if((!hayPP||!hayHs)&&$("#nNota")) $("#nNota").textContent=!hayPP&&!hayHs
-    ?"Los datos cargados (METAR de SAWH) no traen milímetros de precipitación ni altura de nieve, así que este gráfico queda vacío hasta que carguemos datos de una estación que los mida, como Kutchan."
-    :!hayPP?"Los datos cargados no traen milímetros de precipitación; solo se muestra la nieve acumulada.":"Los datos cargados no traen altura de nieve; solo se muestra la precipitación.";
+  let accSwe=0;const ppSer=[],acSer=[];
+  for(const d of diasR){accSwe+=d.swe;ppSer.push({x:d.ms,y:d.hayPP?+d.swe.toFixed(1):null});acSer.push({x:d.ms,y:d.hayPP?+accSwe.toFixed(1):null})}
+  const hayPP=diasR.some(d=>d.hayPP);
+  const maxN=Math.max(0,...ppSer.map(p=>p.y??0),...acSer.map(p=>p.y??0)),yMaxN=(p=>Math.max(p,Math.ceil(maxN*1.08/p)*p))(maxN>200?50:maxN>50?20:maxN>10?5:1);
+  if(!hayPP&&$("#nNota")) $("#nNota").textContent="Los datos cargados (METAR de SAWH) no traen milímetros de precipitación, así que no se puede estimar el SWE y este gráfico queda vacío hasta que carguemos datos de una estación que los mida, como Kutchan.";
   const snowCol=C("--ch-snow"),blsnCol=C("--ch-blsn");
   const tramos={id:"tramos",beforeDatasetsDraw(ch){const x=ch.scales.x,a=ch.chartArea,ctx=ch.ctx;ctx.save();
     rs.forEach((r,i)=>{const x0=x.getPixelForValue(r.ms),x1=x.getPixelForValue(r.ms+dur[i]);const w=Math.max(x1-x0,1);
@@ -595,14 +613,14 @@ function dibujarCharts(rsAll){
     ctx.restore()}};
   charts.push(new Chart($("#cN"),{type:"bar",plugins:[panelBg],
     data:{datasets:[
-      {type:"bar",label:"Precipitación del día",data:ppSer,backgroundColor:C("--ch-pp"),borderWidth:0,barPercentage:.85,categoryPercentage:1,yAxisID:"y",order:2},
-      {type:"line",label:"Nieve acumulada",data:acSer,borderColor:snowCol,backgroundColor:snowCol,borderWidth:2,pointRadius:diasR.length>45?0:2.5,tension:0,yAxisID:"y",order:1},
+      {type:"bar",label:"SWE del día",data:ppSer,backgroundColor:C("--ch-pp"),borderWidth:0,barPercentage:.85,categoryPercentage:1,yAxisID:"y",order:2},
+      {type:"line",label:"SWE acumulado",data:acSer,borderColor:snowCol,backgroundColor:snowCol,borderWidth:2,pointRadius:diasR.length>45?0:2.5,tension:0,yAxisID:"y",order:1},
     ]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},parsing:false,
       plugins:{legend:legendOff,tooltip:Object.assign({},tooltip,{callbacks:{title:it=>fLocal(it[0].parsed.x,{weekday:"short",day:"2-digit",month:"2-digit"}),
-        label:it=>it.parsed.y==null?null:it.datasetIndex===0?`Precipitación: ${fmt(it.parsed.y,2)} cm`:`Nieve acumulada: ${fmt(it.parsed.y,0)} cm`}})},
-      scales:{x:Object.assign({},xScale,{min:ini-12*H,max:fin+12*H}),
-        y:{beginAtZero:true,min:0,max:yMaxN,grid:{color:GRID,lineWidth:.8},border:{color:GRID},ticks:{color:TXT},title:{display:true,text:"cm",color:TXT}}}}}));
+        label:it=>it.parsed.y==null?null:it.datasetIndex===0?`SWE del día: ${fmt(it.parsed.y,1)} mm`:`SWE acumulado: ${fmt(it.parsed.y,1)} mm`}})},
+      scales:{x:xSinEtiquetas,
+        y:{beginAtZero:true,min:0,max:yMaxN,afterFit:anchoY,grid:{color:GRID,lineWidth:.8},border:{color:GRID},ticks:{color:TXT},title:{display:true,text:"SWE (mm)",color:TXT}}}}}));
 }
 
 /* ---------- Perfil medido (SVG) */
