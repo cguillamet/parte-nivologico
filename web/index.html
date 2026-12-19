@@ -122,7 +122,13 @@ label.fl{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(-
 label.fl input,label.fl select,label.fl textarea,.rows input,.rows select{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:.92rem;width:100%;min-width:0}
 .rows{display:flex;flex-direction:column;gap:6px}
 .rowh,.rowi{display:grid;gap:6px;align-items:center}
-.capas .rowh,.capas .rowi{grid-template-columns:28px repeat(6,minmax(64px,1fr)) 32px}
+.capas .rowh,.capas .rowi{grid-template-columns:28px repeat(5,minmax(64px,1fr)) 32px}
+.importar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:.85rem}
+.importar label.btn{cursor:pointer}
+.sr-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.temps5{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.t5{display:flex;flex-direction:column;gap:2px;font-size:.72rem;color:var(--muted);font-family:var(--f-mono)}
+.t5 input{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:.92rem;width:100%;min-width:0}
 .estab .rowh,.estab .rowi{grid-template-columns:repeat(2,minmax(80px,1fr)) repeat(2,minmax(70px,1fr)) minmax(120px,2fr) 32px}
 .rowh{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
 .rowi .n{font-family:var(--f-mono);color:var(--muted);font-size:.8rem;text-align:center}
@@ -276,20 +282,23 @@ function DEMO(){
       dir:((dir%360)+360)%360,wind:+wind.toFixed(1),gust:wind>9?+(wind*(1.4+rnd()*.3)).toFixed(1):null,pres:Math.round(1004+gauss()*8),wx,snow:nieva(wx)?1:0,rain:/RA/.test(wx||"")?1:0,pp:ppH,hs:Math.round(hs),raw:"(simulado)"});
   }
   const tests=[{id:"demo1",lugar:"Zona ejemplo A",fecha:new Date(fin-6*24*H).toLocaleDateString("en-CA",{timeZone:TZ}),sitio:"Circo bajo del glaciar (ejemplo)",cota:880,orientacion:"SE",inclinacion:32,hs:78,
-    autor:"demo",capas:[{espesor:12,grano:"PP",dureza:"F"},{espesor:8,grano:"FC",tamano:1,dureza:"4F",temp:-6},{espesor:6,grano:"MFcr",dureza:"K"},{espesor:52,grano:"RG",dureza:"P"}],
+    autor:"demo",capas:[{espesor:12,grano:"PP",dureza:"F"},{espesor:8,grano:"FC",tamano:1,dureza:"4F"},{espesor:6,grano:"MFcr",dureza:"K"},{espesor:52,grano:"RG",dureza:"P"}],
     estabilidad:[{test:"ECT",resultado:"ECTP 18",prof:14,fractura:"Q1",notas:"en facetas sobre costra"}],
     obs:{avalanchas:false,fisuras:false,whumpfs:true,pen_pie:25,pen_esqui:10},notas:"Ejemplo para mostrar cómo se ve un test cargado."}];
   const fd=n=>new Date(fin-n*24*H).toLocaleDateString("en-CA",{timeZone:TZ});
   tests.push(
    {id:"demo2",lugar:"Zona ejemplo B",fecha:fd(1),sitio:"Ladera alta (ejemplo)",cota:720,orientacion:"S",inclinacion:30,hs:112,autor:"demo",
-    capas:[{espesor:22,grano:"PP",dureza:"F",temp:-3},{espesor:15,grano:"DF",dureza:"4F",temp:-4},{espesor:3,grano:"SH",tamano:4,dureza:"F",temp:-4.5},{espesor:30,grano:"RG",dureza:"1F",temp:-3},{espesor:42,grano:"RG",dureza:"P",temp:-1.5}],
+    capas:[{espesor:22,grano:"PP",dureza:"F"},{espesor:15,grano:"DF",dureza:"4F"},{espesor:3,grano:"SH",tamano:4,dureza:"F"},{espesor:30,grano:"RG",dureza:"1F"},{espesor:42,grano:"RG",dureza:"P"}],
     estabilidad:[{test:"ECT",resultado:"ECTP 11",prof:37,fractura:"SC",notas:"en escarcha enterrada"}],obs:{avalanchas:true,fisuras:true,whumpfs:false,pen_pie:35,pen_esqui:15},notas:"Ejemplo."},
    {id:"demo3",lugar:"Zona ejemplo C",fecha:fd(10),sitio:"Hombro del cerro (ejemplo)",cota:950,orientacion:"NE",inclinacion:28,hs:64,autor:"demo",
-    capas:[{espesor:6,grano:"MFcr",dureza:"K",temp:-1},{espesor:20,grano:"RG",dureza:"1F",temp:-2},{espesor:10,grano:"FC",tamano:1.5,dureza:"4F",temp:-1.5},{espesor:28,grano:"MF",dureza:"P",temp:-.5}],
+    capas:[{espesor:6,grano:"MFcr",dureza:"K"},{espesor:20,grano:"RG",dureza:"1F"},{espesor:10,grano:"FC",tamano:1.5,dureza:"4F"},{espesor:28,grano:"MF",dureza:"P"}],
     estabilidad:[{test:"CT",resultado:"CT 22",prof:26,fractura:"RP",notas:""}],obs:{pen_pie:10,pen_esqui:3},notas:"Ejemplo."},
    {id:"demo4",lugar:"Zona ejemplo A",fecha:fd(15),sitio:"Circo bajo del glaciar (ejemplo)",cota:860,orientacion:"SE",inclinacion:30,hs:66,autor:"demo",
-    capas:[{espesor:8,grano:"FC",tamano:1,dureza:"4F",temp:-7},{espesor:6,grano:"MFcr",dureza:"K",temp:-4},{espesor:52,grano:"RG",dureza:"P",temp:-1}],
+    capas:[{espesor:8,grano:"FC",tamano:1,dureza:"4F"},{espesor:6,grano:"MFcr",dureza:"K"},{espesor:52,grano:"RG",dureza:"P"}],
     estabilidad:[{test:"ECT",resultado:"ECTN 25",prof:8,fractura:"",notas:""}],obs:{pen_pie:15,pen_esqui:5},notas:"Ejemplo, perfil anterior."});
+  /* temperatura de la nieve cada 5 cm desde la superficie: fría arriba y cerca de 0 °C en la base */
+  const tPerfil=(hs,tSup,tBase)=>Array.from({length:Math.floor(hs/5)+1},(_,i)=>({prof:i*5,temp:+(tSup+(tBase-tSup)*Math.sqrt(i*5/hs)+(rnd()-.5)*.4).toFixed(1)}));
+  [[-7,-1],[-5,-.5],[-3,-.5],[-9,-1]].forEach(([a,b],i)=>{tests[i].temps=tPerfil(tests[i].hs,a,b)});
   _demo={dias:Object.entries(dias).map(([fecha,reportes])=>({fecha,reportes})),tests};return _demo;
 }
 
@@ -403,7 +412,7 @@ function vResumen(){
       <div class="zona-head"><h3>Último perfil · ${esc(t.lugar)}</h3><span class="edad ${cls}">${edadTxt(dias)}</span></div>
       <div class="meta muted">${t.fecha.slice(8,10)}/${t.fecha.slice(5,7)}/${t.fecha.slice(0,4)} · ${esc(t.sitio||"")} · ${esc(t.cota||"–")} m · ${esc(t.orientacion||"–")}${t.inclinacion?" "+esc(t.inclinacion)+"°":""} · HS ${esc(t.hs||"–")} cm · ${esc(nombre(t.autor))}</div>
       ${avisos.map(x=>`<div class="aviso">${x}</div>`).join("")}
-      ${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[],ancho:420,alto:360})}
+      ${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[],temps:t.temps,ancho:420,alto:360})}
       ${est?`<div>${est}</div>`:""}
       ${t.notas?`<div class="muted" style="font-size:.85rem">${esc(t.notas)}</div>`:""}
       ${fotosHTML(t)}
@@ -485,7 +494,7 @@ function vPerfiles(){
       <div class="zona-head"><h3>${t.fecha.slice(8,10)}/${t.fecha.slice(5,7)}/${t.fecha.slice(0,4)}${i===0?' <span class="pill ok">más reciente</span>':''}</h3><span class="edad ${cls}">${edadTxt(dias)}</span></div>
       <div class="meta muted">${esc(t.sitio||"")} · ${t.cota||"–"} m · ${t.orientacion||"–"}${t.inclinacion?" "+t.inclinacion+"°":""} · HS ${t.hs||"–"} cm · ${esc(nombre(t.autor))}</div>
       ${avisos.map(a=>`<div class="aviso">${a}</div>`).join("")}
-      ${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[],ancho:420,alto:380})}
+      ${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[],temps:t.temps,ancho:420,alto:380})}
       ${est?`<div>${est}</div>`:""}
       ${sen.length?`<div style="color:var(--crit);font-size:.85rem">Señales: ${sen.join(", ")}</div>`:""}
       ${fotosHTML(t)}
@@ -494,7 +503,7 @@ function vPerfiles(){
   return `<section class="panel"><div class="sec-head"><h2>Perfiles</h2><label class="fl" style="min-width:220px">Zona<select id="selZona">${zs.map(z=>`<option value="${esc(z.k)}"${z.k===S.zonaSel?" selected":""}>${esc(z.nom)} (${z.ps.length})</option>`).join("")}</select></label></div>
     <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Evolución del manto · ${esc(nom)}</h3>
       ${serieZonaSVG(ps)}
-      <div class="muted" style="font-size:.8rem">Cada columna es un perfil, desde la superficie (0) hacia abajo hasta el suelo; los colores son el tipo de grano. Las líneas rojas marcan dónde falló un test de estabilidad. Ojo: los perfiles pueden ser de distinta cota y orientación dentro de la zona.</div></div>
+      <div class="muted" style="font-size:.8rem">Cada columna es un perfil, desde el suelo (0) hasta la superficie, así que su alto es el HS. Los perfiles van uno al lado del otro en orden de fecha, sin dejar lugar por los días entre uno y otro; los colores son el tipo de grano. Las líneas rojas marcan dónde falló un test de estabilidad. Ojo: los perfiles pueden ser de distinta cota y orientación dentro de la zona.</div></div>
     <p class="muted" style="font-size:.85rem;margin:0">${ps.length===1?"1 perfil":ps.length+" perfiles"} en ${esc(nom)}, del más reciente al más viejo. Cada perfil vale para la cota y orientación donde se hizo la calicata.</p>
     <div class="zonas">${cards.join("")}</div>${leyendaGranos()}
     <div class="legend" style="color:var(--muted)"><span><i style="background:var(--snow)"></i>temperatura de la nieve</span><span><i style="background:var(--crit)"></i>falla en test de estabilidad</span><span><i style="background:var(--accent)"></i>capa débil (FC, DH, SH)</span></div></section>`;
@@ -618,11 +627,17 @@ function dibujarCharts(rsAll){
 }
 
 /* ---------- Perfil medido (SVG) */
-function perfilSVG(capasBT,{alto=320,ancho=520,estab=[]}={}){
+function perfilSVG(capasBT,{alto=320,ancho=520,estab=[],temps=null}={}){
   const hs=Math.max(capasBT.reduce((a,c)=>a+(+c.esp||0),0),1);
   const top=hs;
   const okT=c=>c.temp!=null&&c.temp!==""&&!isNaN(+c.temp);
-  const conT=capasBT.some(okT);
+  /* temperatura de la nieve: puntos cada 5 cm (prof. desde la superficie) en los tests nuevos;
+     los tests viejos traen una temperatura por capa y se dibuja en el medio de cada capa */
+  const ts=[];
+  const t5=(temps||[]).filter(p=>okT(p)&&p.prof!=null&&!isNaN(+p.prof)&&+p.prof>=0&&+p.prof<=hs);
+  if(t5.length) t5.forEach(p=>ts.push([hs-(+p.prof),+p.temp]));
+  else{let hh=0;for(const c of capasBT){const e=Math.max(+c.esp||0,0);if(e>0&&okT(c))ts.push([hh+e/2,+c.temp]);hh+=e}}
+  const conT=ts.length>0;
   const L=44,R=ancho-90,T=conT?34:14,B=alto-34,W=R-L,Hh=B-T;
   const y=h=>B-h/top*Hh, xw=d=>(Math.max(1,DUREZAS.indexOf(d)+1))/6*W;
   let s=`<svg class="profile-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Perfil de capas medido" style="max-width:${ancho}px">`;
@@ -642,14 +657,12 @@ function perfilSVG(capasBT,{alto=320,ancho=520,estab=[]}={}){
   for(const e of estab){if(e.prof==null||e.prof==="")continue;const hh=hs-(+e.prof);if(hh<0)continue;
     const yy=y(hh);s+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--crit)" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${L+4}" y="${yy-4}" font-size="11" fill="var(--crit)" font-family="var(--f-mono)">${esc(e.resultado||e.test)}</text>`}
   if(conT){
-    const ts=[];let hh=0;
-    for(const c of capasBT){const e=Math.max(+c.esp||0,0);if(e>0&&okT(c))ts.push([hh+e/2,+c.temp]);hh+=e}
     const tmin=Math.min(-10,Math.floor(Math.min(...ts.map(p=>p[1]))/5)*5),xt=t=>R-Math.min(Math.max(t,tmin),0)/tmin*W;
     for(let t=0;t>=tmin;t-=5){const x=xt(t);s+=`<line x1="${x}" x2="${x}" y1="${T-4}" y2="${T}" stroke="var(--snow)"/><text x="${x}" y="${T-8}" text-anchor="middle" font-size="10" fill="var(--snow)" font-family="var(--f-mono)">${t}</text>`}
     s+=`<text x="${R+8}" y="${T-8}" font-size="10" fill="var(--snow)">°C</text>`;
     const pts=ts.slice().sort((a,b)=>b[0]-a[0]);
     if(pts.length>1) s+=`<polyline points="${pts.map(([h,t])=>xt(t).toFixed(1)+","+y(h).toFixed(1)).join(" ")}" fill="none" stroke="var(--snow)" stroke-width="2"/>`;
-    pts.forEach(([h,t])=>{s+=`<circle cx="${xt(t).toFixed(1)}" cy="${y(h).toFixed(1)}" r="3" fill="var(--snow)"><title>${fmt(t,1)} °C</title></circle>`});
+    pts.forEach(([h,t])=>{s+=`<circle cx="${xt(t).toFixed(1)}" cy="${y(h).toFixed(1)}" r="${pts.length>20?2.2:3}" fill="var(--snow)"><title>${fmt(hs-h,0)} cm · ${fmt(t,1)} °C</title></circle>`});
   }
   s+=`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/></svg>`;
   return `<div class="svg-scroll">${s}</div>`;
@@ -660,28 +673,29 @@ function serieZonaSVG(ps){
   const arr=ps.slice().sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:msTest(a)-msTest(b));
   if(!arr.length) return "";
   const ancho=900,alto=320,L=46,R=ancho-14,T=18,B=alto-40,W=R-L,Hh=B-T;
-  const msF=t=>Date.parse(t.fecha+"T12:00:00"+TZOFF);
-  let x0=msF(arr[0]),x1=msF(arr[arr.length-1]);const pad=Math.max((x1-x0)*.05,3*24*H);x0-=pad;x1+=pad;
   const hsOf=t=>(t.capas||[]).reduce((a,c)=>a+(+c.espesor>0?+c.espesor:0),0);
   const top=Math.ceil(Math.max(10,...arr.map(hsOf))/20)*20;
-  const X=v=>L+(v-x0)/(x1-x0)*W, Y=d=>T+d/top*Hh;
-  const bw=Math.max(2,Math.min(9,W/arr.length*.3));
+  /* eje vertical = altura sobre el suelo: 0 abajo, cada columna sube hasta su HS (la superficie).
+     eje horizontal = un perfil al lado del otro en orden de fecha, pegados, sin escala de tiempo */
+  const cw=Math.min(W/arr.length,60), X=i=>L+i*cw, Y=h=>B-h/top*Hh;
   let s=`<svg class="profile-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Evolución de los perfiles de la zona">`;
   const paso=top>100?20:10;
   for(let h=0;h<=top;h+=paso) s+=`<line x1="${L}" x2="${R}" y1="${Y(h)}" y2="${Y(h)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(h)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${h}</text>`;
-  s+=`<text x="2" y="${T-6}" text-anchor="start" font-size="10" fill="var(--muted)">prof. cm</text>`;
-  const fechas=[...new Set(arr.map(t=>t.fecha))];
-  const ticks=fechas.length<=14?fechas.map(f=>Date.parse(f+"T12:00:00"+TZOFF)):Array.from({length:8},(_,i)=>x0+pad+(x1-x0-2*pad)*i/7);
-  for(const v of ticks){const x=X(v);s+=`<line x1="${x}" x2="${x}" y1="${B}" y2="${B+4}" stroke="var(--muted)"/><text x="${x}" y="${B+17}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${fLocal(v,{day:"2-digit",month:"2-digit"})}</text>`}
-  s+=`<text x="${R}" y="${B+34}" text-anchor="end" font-size="10" fill="var(--muted)">fecha →</text>`;
-  for(const t of arr){
-    const xc=X(msF(t)),hs=hsOf(t);let h0=0;
-    for(const c of capasTestBT(t).slice().reverse()){const e=+c.esp||0;if(e<=0)continue;const g=GRANOS[c.grano]||{c:"#bbbbbb",n:c.grano};
-      s+=`<rect x="${(xc-bw/2).toFixed(1)}" y="${Y(h0).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(Y(h0+e)-Y(h0),.8).toFixed(1)}" fill="${g.c}" stroke="var(--surface)" stroke-width=".6"><title>${ddmm(t.fecha)} · ${esc(t.sitio||"")} · ${esc(g.n)} · ${fmt(h0,0)}–${fmt(h0+e,0)} cm · ${c.dureza}</title></rect>`;h0+=e}
+  s+=`<text x="2" y="${T-6}" text-anchor="start" font-size="10" fill="var(--muted)">altura cm</text>`;
+  /* una fecha bajo cada perfil; si no entran, una cada tanto */
+  const cada=Math.max(1,Math.ceil(42/cw));
+  arr.forEach((t,i)=>{if(i%cada)return;const x=X(i)+cw/2;
+    s+=`<line x1="${x}" x2="${x}" y1="${B}" y2="${B+4}" stroke="var(--muted)"/><text x="${x}" y="${B+17}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${ddmm(t.fecha)}</text>`});
+  s+=`<text x="${R}" y="${B+34}" text-anchor="end" font-size="10" fill="var(--muted)">perfiles en orden de fecha →</text>`;
+  arr.forEach((t,i)=>{
+    const x0=X(i),hs=hsOf(t);let h0=0;
+    for(const c of capasTestBT(t)){const e=+c.esp||0;if(e<=0)continue;const g=GRANOS[c.grano]||{c:"#bbbbbb",n:c.grano};
+      s+=`<rect x="${x0.toFixed(1)}" y="${Y(h0+e).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(Y(h0)-Y(h0+e),.8).toFixed(1)}" fill="${g.c}" stroke="var(--surface)" stroke-width=".6"><title>${ddmm(t.fecha)} · ${esc(t.sitio||"")} · ${esc(g.n)} · altura ${fmt(h0,0)}–${fmt(h0+e,0)} cm (prof. ${fmt(hs-h0-e,0)}–${fmt(hs-h0,0)} cm) · ${c.dureza}</title></rect>`;h0+=e}
     for(const e of (t.estabilidad||[])){if(e.prof==null||e.prof==="")continue;const pf=+e.prof;if(pf>hs)continue;
-      s+=`<line x1="${(xc-bw/2-4).toFixed(1)}" x2="${(xc+bw/2+4).toFixed(1)}" y1="${Y(pf).toFixed(1)}" y2="${Y(pf).toFixed(1)}" stroke="var(--crit)" stroke-width="2"><title>${esc(e.resultado||e.test)} @${esc(e.prof)} cm</title></line>`}
-  }
-  s+=`<line x1="${L}" x2="${R}" y1="${T}" y2="${T}" stroke="var(--ink)" stroke-width="1.5"/></svg>`;
+      const yy=Y(hs-pf).toFixed(1);
+      s+=`<line x1="${x0.toFixed(1)}" x2="${(x0+cw).toFixed(1)}" y1="${yy}" y2="${yy}" stroke="var(--crit)" stroke-width="2.5"><title>${ddmm(t.fecha)} · ${esc(e.resultado||e.test)} @${esc(e.prof)} cm de profundidad</title></line>`}
+  });
+  s+=`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/></svg>`;
   return `<div class="svg-scroll">${s}</div>`;
 }
 function capasTestBT(t){return (t.capas||[]).filter(c=>+c.espesor>0).slice().reverse().map(c=>({esp:+c.espesor,grano:c.grano,dureza:c.dureza,debil:esDebil(c.grano),temp:c.temp}))}
@@ -704,7 +718,7 @@ function listaTestsHTML(){
   if(!ts.length) return `<div class="empty"><h3>Sin tests cargados</h3><p class="prose">Los tests que cargue el equipo aparecen acá, con su perfil de capas.</p></div>`;
   return `<div class="test-list">${ts.map(t=>{const ab=S.abiertos.has(t.id);return `<div class="test-item"><div class="date">${ddmm(t.fecha)}<small>${esc(t.lugar||"")}</small></div>${testResumen(t)}
     <div class="acts">${(t.capas||[]).length?`<button class="btn small ghost" data-ver="${esc(t.id)}" aria-expanded="${ab}">${ab?"Ocultar perfil":"Ver perfil"}</button>`:""}${!S.demo&&(t.autor===S.myId||S.canEdit)?`<button class="btn small ghost" data-del="${esc(t.id)}">Borrar</button>`:""}</div>
-    ${ab?`<div class="perfil">${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[]})}${leyendaGranos()}</div>`:""}</div>`}).join("")}</div>`;
+    ${ab?`<div class="perfil">${perfilSVG(capasTestBT(t),{estab:t.estabilidad||[],temps:t.temps})}${leyendaGranos()}</div>`:""}</div>`}).join("")}</div>`;
 }
 function vTests(){
   let form;
@@ -724,9 +738,10 @@ function capaRow(i){return `<div class="rowi"><span class="n">${i+1}</span>
   <select name="c_grano" id="c_grano_${i}" aria-label="Grano capa ${i+1}">${opt(Object.keys(GRANOS),"RG")}</select>
   <input type="number" step="0.25" min="0" name="c_tam" id="c_tam_${i}" aria-label="Tamaño capa ${i+1}" placeholder="mm">
   <select name="c_dur" id="c_dur_${i}" aria-label="Dureza capa ${i+1}">${opt(DUREZAS,"1F")}</select>
-  <input type="number" step="0.1" name="c_temp" id="c_temp_${i}" aria-label="Temperatura capa ${i+1}" placeholder="°C">
   <input type="number" step="10" min="0" name="c_dens" id="c_dens_${i}" aria-label="Densidad capa ${i+1}" placeholder="kg/m³">
   <button type="button" class="x" data-rm aria-label="Quitar capa">×</button></div>`}
+const TEMPS_INI=11;   /* de 0 a 50 cm hasta que se cargue el HS */
+function tempCelda(i){return `<label class="t5"><span>${i*5} cm</span><input type="number" step="0.1" max="0" name="t5" data-prof="${i*5}" id="t5_${i}" aria-label="Temperatura a ${i*5} cm de la superficie" placeholder="°C"></label>`}
 function estRow(i){return `<div class="rowi">
   <select name="e_test" id="e_test_${i}" aria-label="Test ${i+1}">${opt(["ECT","CT","PST","RB"],"ECT")}</select>
   <input name="e_res" id="e_res_${i}" aria-label="Resultado ${i+1}" placeholder="ECTP 14">
@@ -736,6 +751,9 @@ function estRow(i){return `<div class="rowi">
   <button type="button" class="x" data-rm aria-label="Quitar test">×</button></div>`}
 function formHTML(){
   return `<form class="f" id="ftest" novalidate>
+   <div class="importar"><label class="btn small ghost" for="t_caaml">Importar desde SnowPilot (CAAML)</label>
+    <input type="file" id="t_caaml" accept=".caaml,.xml,application/xml,text/xml" class="sr-file">
+    <span class="muted">En SnowPilot, descargá el perfil en formato CAAML. Se llena el formulario para que lo revises antes de guardar.</span></div>
    <fieldset><legend>Sitio</legend>
     <div class="frow">
      <label class="fl">Zona<input id="t_lugar" list="zonasList" placeholder="Nombre de la zona" autocomplete="off" maxlength="60"><datalist id="zonasList">${zonasUsadas().map(z=>`<option value="${esc(z)}">`).join("")}</datalist></label>
@@ -750,8 +768,12 @@ function formHTML(){
      <label class="fl">T aire (°C)<input type="number" id="t_taire" step="0.1"></label>
     </div></fieldset>
    <fieldset class="capas"><legend>Perfil estratigráfico (de la superficie hacia abajo)</legend>
-    <div class="rows-scroll"><div class="rows" id="rowsCapas"><div class="rowh"><span>#</span><span>Espesor cm</span><span>Grano</span><span>Tamaño mm</span><span>Dureza</span><span>T °C</span><span>Dens.</span><span></span></div>${[0,1,2].map(capaRow).join("")}</div></div>
+    <div class="rows-scroll"><div class="rows" id="rowsCapas"><div class="rowh"><span>#</span><span>Espesor cm</span><span>Grano</span><span>Tamaño mm</span><span>Dureza</span><span>Dens.</span><span></span></div>${[0,1,2].map(capaRow).join("")}</div></div>
     <button type="button" class="btn small ghost" id="addCapa" style="align-self:flex-start">Agregar capa</button></fieldset>
+   <fieldset><legend>Temperatura de la nieve (cada 5 cm desde la superficie)</legend>
+    <p class="muted" style="margin:0;font-size:.85rem">Profundidad en cm desde la superficie (0 = superficie). Completá solo las que mediste. Los casilleros llegan hasta el HS total que cargues arriba.</p>
+    <div class="temps5" id="temps5">${Array.from({length:TEMPS_INI},(_,i)=>tempCelda(i)).join("")}</div>
+    <button type="button" class="btn small ghost" id="addTemp" style="align-self:flex-start">Agregar 5 cm más</button></fieldset>
    <fieldset class="estab"><legend>Tests de estabilidad</legend>
     <div class="rows-scroll"><div class="rows" id="rowsEst"><div class="rowh"><span>Test</span><span>Resultado</span><span>Prof. cm</span><span>Fractura</span><span>Notas</span><span></span></div>${estRow(0)}</div></div>
     <button type="button" class="btn small ghost" id="addEst" style="align-self:flex-start">Agregar test</button></fieldset>
@@ -772,6 +794,18 @@ function montarForm(){
   const renum=()=>rc.querySelectorAll(".rowi .n").forEach((n,i)=>n.textContent=i+1);
   $("#addCapa").onclick=()=>{rc.insertAdjacentHTML("beforeend",capaRow(rc.querySelectorAll(".rowi").length));renum()};
   $("#addEst").onclick=()=>re.insertAdjacentHTML("beforeend",estRow(re.querySelectorAll(".rowi").length));
+  /* casilleros de temperatura cada 5 cm: tantos como pida el HS, sin borrar los que ya tienen un valor */
+  const t5=$("#temps5");
+  const celdas=n=>{const cs=[...t5.querySelectorAll("input")];
+    const ultimoLleno=cs.reduce((m,c,i)=>c.value!==""?i:m,-1);n=Math.max(n,ultimoLleno+1,1);
+    for(let i=cs.length;i<n;i++) t5.insertAdjacentHTML("beforeend",tempCelda(i));
+    cs.slice(n).forEach(c=>c.closest(".t5").remove())};
+  f._celdas=celdas;
+  $("#t_caaml").addEventListener("change",async e=>{const fl=e.target.files[0];if(!fl)return;
+    try{llenarDesdeCAAML(leerCAAML(await fl.text()))}catch(err){avisoForm(err.message||"No se pudo leer el archivo.",false)}
+    e.target.value=""});
+  $("#addTemp").onclick=()=>celdas(t5.querySelectorAll("input").length+1);
+  $("#t_hs").addEventListener("input",e=>{const hs=+e.target.value;celdas(hs>0?Math.floor(hs/5)+1:TEMPS_INI)});
   f.addEventListener("click",e=>{if(e.target.matches("[data-rm]")){e.target.closest(".rowi").remove();renum()}});
   f.addEventListener("submit",guardarTest);
   const fi=$("#t_fotos");
@@ -782,22 +816,101 @@ function montarForm(){
     if(fs.length>6) avisoForm(`Elegiste ${fs.length} fotos: se van a subir solo las primeras 6.`,false);
   });
 }
+/* ---------- Importar un perfil de SnowPilot (CAAML v5/v6, se ignora el espacio de nombres) */
+function leerCAAML(xml){
+  const doc=new DOMParser().parseFromString(xml,"application/xml");
+  if(doc.getElementsByTagName("parsererror").length) throw new Error("El archivo no es un XML válido. Descargá el perfil de SnowPilot en formato CAAML.");
+  const all=(el,n)=>[...el.getElementsByTagNameNS("*",n)];
+  const uno=(el,n)=>el&&el.getElementsByTagNameNS("*",n)[0]||null;
+  const tx=(el,n)=>{const x=uno(el,n);return x?x.textContent.trim():""};
+  const num=(el,n)=>{const v=tx(el,n);return v===""||isNaN(+v)?null:+v};
+  const raiz=uno(doc,"SnowProfile")||doc.documentElement;
+  if(!/SnowProfile/.test(raiz.localName)) throw new Error("El archivo no parece un perfil CAAML (falta SnowProfile).");
+  const avisos=[];
+  const loc=uno(raiz,"locRef"),med=uno(raiz,"SnowProfileMeasurements")||raiz;
+  /* orientación: N, NE… o grados → 8 rumbos en castellano */
+  const R8=["N","NE","E","SE","S","SO","O","NO"],EN={N:"N",NE:"NE",E:"E",SE:"SE",S:"S",SW:"SO",W:"O",NW:"NO"};
+  let asp=tx(uno(loc,"validAspect"),"position").toUpperCase();
+  const orient=EN[asp]||(asp!==""&&!isNaN(+asp)?R8[Math.round(((+asp%360)+360)%360/45)%8]:"");
+  const hs=num(uno(med,"hS"),"height")??num(med,"profileDepth");
+  const abajoArriba=/bottom/i.test(med.getAttribute("dir")||"");
+  /* profundidad desde la superficie; en perfiles "bottom up" las posiciones se miden desde el suelo */
+  const desdeSup=(pos,esp=0)=>abajoArriba&&hs!=null?hs-pos-esp:pos;
+  /* grano: solo la clase principal (FCxr → FC, MFcr → MF) */
+  const grano=g=>{const k=(g||"").slice(0,2).toUpperCase();if(GRANOS[k])return k;if(g)avisos.push(`Grano ${g} no reconocido: revisá esa capa.`);return null};
+  /* dureza: 1F- / 1F+ → 1F; rangos como 4F-1F → el primero */
+  const dureza=d=>{const k=(d||"").toUpperCase().split(/[-–](?=[0-9A-Z])/)[0].replace(/[+-]/g,"");if(DUREZAS.includes(k))return k;if(d)avisos.push(`Dureza ${d} no reconocida: revisá esa capa.`);return null};
+  const strat=uno(med,"stratProfile");
+  const capas=(strat?all(strat,"Layer"):[]).map(l=>{const esp=num(l,"thickness"),top=num(l,"depthTop");
+    return {prof:top==null?null:desdeSup(top,esp||0),espesor:esp,grano:grano(tx(l,"grainFormPrimary")),tamano:num(uno(l,"grainSize"),"avg"),dureza:dureza(tx(l,"hardness")),densidad:num(l,"density")}})
+    .filter(c=>c.espesor>0).sort((a,b)=>(a.prof??0)-(b.prof??0));
+  /* temperatura: cada medición va al casillero de 5 cm más cercano; si dos caen en el mismo, queda la más próxima */
+  const temps=new Map();let movidas=0,leidas=0;
+  for(const o of all(uno(med,"tempProfile")||doc.createElement("x"),"Obs")){
+    const d=num(o,"depth"),t=num(o,"snowTemp");if(d==null||t==null)continue;
+    leidas++;const p=desdeSup(d),k=Math.max(0,Math.round(p/5)*5),dist=Math.abs(p-k);if(dist>0)movidas++;
+    if(!temps.has(k)||dist<temps.get(k).dist) temps.set(k,{prof:k,temp:t,dist});
+  }
+  if(movidas) avisos.push(movidas===1?"1 temperatura no estaba justo en un múltiplo de 5 cm y se ubicó en el casillero más cercano.":`${movidas} temperaturas no estaban justo en un múltiplo de 5 cm y se ubicaron en el casillero más cercano.`);
+  const desc=leidas-temps.size;
+  if(desc>0) avisos.push(desc===1?"1 temperatura se descartó porque su casillero ya tenía una medición más cercana.":`${desc} temperaturas se descartaron porque su casillero ya tenía una medición más cercana.`);
+  /* tests de estabilidad */
+  const estab=[];
+  const profTest=fo=>{const l=uno(fo,"Layer");const v=l?num(l,"depthTop"):null;return v==null?null:desdeSup(v)};
+  const tipos={ExtColumnTest:"ECT",ComprTest:"CT",PropSawTest:"PST",RBlockTest:"RB"};
+  for(const [tag,test] of Object.entries(tipos)) for(const el of all(med,tag)){
+    const fo=uno(el,"failedOn"),fr=fo&&(tx(fo,"fractureCharacter")||tx(fo,"shearQuality")||tx(fo,"releaseType"))||"";
+    let res;
+    if(!fo) res=test==="ECT"?"ECTX":test==="CT"?"CTN":test==="RB"?"RB7":"PST sin fractura";
+    else if(test==="PST") res=`PST ${tx(fo,"cutLength")||"?"}/${tx(fo,"columnLength")||"?"} ${tx(fo,"fracturePropagation")}`.trim();
+    else{const sc=tx(fo,"testScore");res=test==="CT"&&/^\d+$/.test(sc)?"CT"+sc:sc||test}
+    estab.push({test,resultado:res,prof:fo?profTest(fo):null,fractura:fr,notas:""});
+  }
+  const wc=uno(med,"weatherCond"),viento=[tx(wc,"windSpd"),tx(uno(wc,"windDir"),"position")].filter(Boolean).join(" del ");
+  const clima=[tx(wc,"skyCond")&&"cielo "+tx(wc,"skyCond"),tx(wc,"precipTI"),viento&&"viento "+viento].filter(Boolean).join(" · ");
+  const quien=[tx(uno(raiz,"Operation"),"name"),tx(uno(raiz,"contactPerson"),"name")].filter(Boolean).join(" / ");
+  return {sitio:tx(loc,"name"),fecha:tx(raiz,"timePosition").slice(0,10),
+    cota:num(uno(loc,"validElevation"),"position"),orient,incl:num(uno(loc,"validSlopeAngle"),"position"),hs,
+    taire:num(wc,"airTempPres"),pie:num(med,"penetrationFoot"),esqui:num(med,"penetrationSki"),
+    capas,temps:[...temps.values()],estab,avisos,
+    notas:`Importado de SnowPilot${quien?" ("+quien+")":""}.${clima?" "+clima+".":""}`};
+}
+function llenarDesdeCAAML(p){
+  const f=$("#ftest"),set=(id,v)=>{const el=$("#"+id);if(el&&v!=null&&v!=="")el.value=v};
+  set("t_sitio",p.sitio);set("t_fecha",p.fecha);set("t_cota",p.cota);set("t_orient",p.orient);set("t_incl",p.incl);
+  set("t_hs",p.hs);set("t_taire",p.taire);set("o_pie",p.pie);set("o_esq",p.esqui);
+  const n=$("#t_notas");if(n&&p.notas&&!n.value.includes("Importado de SnowPilot"))n.value=(n.value?n.value+"\n":"")+p.notas;
+  const rc=$("#rowsCapas");rc.querySelectorAll(".rowi").forEach(r=>r.remove());
+  (p.capas.length?p.capas:[{}]).forEach((c,i)=>{rc.insertAdjacentHTML("beforeend",capaRow(i));const r=rc.lastElementChild,s=(nm,v)=>{if(v!=null)r.querySelector(`[name=${nm}]`).value=v};
+    s("c_esp",c.espesor);s("c_grano",c.grano);s("c_tam",c.tamano);s("c_dur",c.dureza);s("c_dens",c.densidad)});
+  const re=$("#rowsEst");re.querySelectorAll(".rowi").forEach(r=>r.remove());
+  (p.estab.length?p.estab:[{}]).forEach((e,i)=>{re.insertAdjacentHTML("beforeend",estRow(i));const r=re.lastElementChild,s=(nm,v)=>{if(v!=null)r.querySelector(`[name=${nm}]`).value=v};
+    s("e_test",e.test);s("e_res",e.resultado);s("e_prof",e.prof);s("e_frac",e.fractura);s("e_not",e.notas)});
+  const t5=$("#temps5");t5.querySelectorAll("input").forEach(i=>i.value="");
+  const maxK=Math.max(-5,...p.temps.map(t=>t.prof));
+  f._celdas(Math.max(p.hs>0?Math.floor(p.hs/5)+1:TEMPS_INI,maxK/5+1));
+  p.temps.forEach(t=>{const i=t5.querySelector(`[data-prof="${t.prof}"]`);if(i)i.value=t.temp});
+  const pasos=$("#t_lugar").value.trim()?"Revisá los datos y guardá.":"Completá la zona, revisá los datos y guardá.";
+  avisoForm(`Perfil importado: ${p.capas.length} capa${p.capas.length===1?"":"s"}, ${p.estab.length} test${p.estab.length===1?"":"s"} de estabilidad, ${p.temps.length} temperatura${p.temps.length===1?"":"s"}. ${pasos}${p.avisos.length?" Ojo: "+p.avisos.join(" "):""}`,true);
+  $("#fmsg").scrollIntoView({block:"nearest"});
+}
 function avisoForm(t,ok){const m=$("#fmsg");if(m){m.className="msg "+(ok?"ok":"err");m.textContent=t;m.hidden=false}}
 const numOrNull=v=>v===""||v==null||isNaN(+v)?null:+v;
 async function guardarTest(e){
   e.preventDefault();
   const v=id=>$("#"+id).value.trim();
   const q=(r,n)=>r.querySelector(`[name=${n}]`).value;
-  const capas=[...document.querySelectorAll("#rowsCapas .rowi")].map(r=>({espesor:numOrNull(q(r,"c_esp")),grano:q(r,"c_grano"),tamano:numOrNull(q(r,"c_tam")),dureza:q(r,"c_dur"),temp:numOrNull(q(r,"c_temp")),densidad:numOrNull(q(r,"c_dens"))})).filter(c=>c.espesor);
+  const capas=[...document.querySelectorAll("#rowsCapas .rowi")].map(r=>({espesor:numOrNull(q(r,"c_esp")),grano:q(r,"c_grano"),tamano:numOrNull(q(r,"c_tam")),dureza:q(r,"c_dur"),densidad:numOrNull(q(r,"c_dens"))})).filter(c=>c.espesor);
+  const temps=[...document.querySelectorAll("#temps5 input")].map(i=>({prof:+i.dataset.prof,temp:numOrNull(i.value)})).filter(p=>p.temp!=null);
   const estabilidad=[...document.querySelectorAll("#rowsEst .rowi")].map(r=>({test:q(r,"e_test"),resultado:q(r,"e_res").trim(),prof:numOrNull(q(r,"e_prof")),fractura:q(r,"e_frac").trim(),notas:q(r,"e_not").trim()})).filter(x=>x.resultado);
   const t={lugar:v("t_lugar"),fecha:v("t_fecha"),sitio:v("t_sitio"),cota:numOrNull(v("t_cota")),orientacion:v("t_orient"),inclinacion:numOrNull(v("t_incl")),
-    hs:numOrNull(v("t_hs")),t_aire:numOrNull(v("t_taire")),capas,estabilidad,
+    hs:numOrNull(v("t_hs")),t_aire:numOrNull(v("t_taire")),capas,estabilidad,temps,
     obs:{avalanchas:$("#o_av").checked,fisuras:$("#o_fis").checked,whumpfs:$("#o_wh").checked,pen_pie:numOrNull(v("o_pie")),pen_esqui:numOrNull(v("o_esq"))},
     notas:v("t_notas"),autor:S.myId,creado:new Date().toISOString()};
   const files=[...(($("#t_fotos")||{}).files||[])].slice(0,6);
   if(!t.lugar){avisoForm("Falta la zona.",false);return}
   if(!t.fecha){avisoForm("Falta la fecha del test.",false);return}
-  if(!capas.length&&!estabilidad.length&&!t.notas&&!files.length&&!t.obs.avalanchas&&!t.obs.fisuras&&!t.obs.whumpfs){avisoForm("Cargá al menos una capa, un test de estabilidad o una observación.",false);return}
+  if(!capas.length&&!temps.length&&!estabilidad.length&&!t.notas&&!files.length&&!t.obs.avalanchas&&!t.obs.fisuras&&!t.obs.whumpfs){avisoForm("Cargá al menos una capa, un test de estabilidad o una observación.",false);return}
   const sum=capas.reduce((a,c)=>a+c.espesor,0);if(!t.hs&&sum)t.hs=sum;
   const sb=$("#t_submit");sb.disabled=true;
   if(files.length){
